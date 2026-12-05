@@ -1,0 +1,9 @@
+{
+  "build": {
+    "builder": "nixpacks"
+  },
+  "deploy": {
+    "startCommand": "php -S 0.0.0.0:8080 -t dist tests/router.php",
+    "restartPolicyType": "on_failure"
+  }
+}
