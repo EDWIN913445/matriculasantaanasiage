@@ -1,0 +1,2 @@
+Respaldo y restauración iguales: 52 tablas, 31190 filas. Base nueva conservada: ie22627_restore_20261205_011834_21f5a2
+respaldo 0 base ie22627_test_carga_20261205_011319_17da

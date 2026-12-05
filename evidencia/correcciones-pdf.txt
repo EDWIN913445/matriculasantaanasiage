@@ -1,0 +1,32 @@
+
+> ie-22627-admin@0.1.0 test:pdf
+> python tests/verify-pdfs.py && python tests/verify-exports.py
+
+PDF OK · estudiantes-corto: 1 página(s), 1 estudiante(s), sin hojas vacías
+PDF OK · nomina-corta: 1 página(s), 1 estudiante(s), sin hojas vacías
+PDF OK · asistencia-corta: 1 página(s), 1 estudiante(s), sin hojas vacías
+PDF OK · estudiantes-largo: 6 página(s), 101 estudiante(s), sin hojas vacías
+PDF OK · nomina-larga: 6 página(s), 101 estudiante(s), sin hojas vacías
+PDF OK · asistencia-larga: 6 página(s), 101 estudiante(s), sin hojas vacías
+CSV OK: 1 registros completos (corto)
+CSV OK: 101 registros completos (largo)
+ARCHIVOS OK · enrollments: 101 filas, 5 página(s), XLSX/CSV/PDF reabiertos
+ARCHIVOS OK · payroll: 101 filas, 5 página(s), XLSX/CSV/PDF reabiertos
+ARCHIVOS OK · attendance: 1 filas, 1 página(s), XLSX/CSV/PDF reabiertos
+ARCHIVOS OK · grades: 5 filas, 1 página(s), XLSX/CSV/PDF reabiertos
+ARCHIVOS OK · rooms: 1 filas, 1 página(s), XLSX/CSV/PDF reabiertos
+ARCHIVOS OK · accounts: 1 filas, 1 página(s), XLSX/CSV/PDF reabiertos
+ARCHIVOS OK · audit: 101 filas, 5 página(s), XLSX/CSV/PDF reabiertos
+ARCHIVOS OK · attendance-long: 101 filas, 4 página(s), XLSX/CSV/PDF reabiertos
+XLSX UI OK: cuentas-ui, 1 filas
+XLSX UI OK: ambientes-ui, 1 filas
+XLSX UI OK: asistencia-cerrada-ui, 101 filas
+XLSX UI OK: estudiantes-ui, 101 filas
+XLSX UI OK: nomina-ui, 101 filas
+XLSX UI OK: grados-ui, 5 filas
+PDF UI OK: bitacora-ui, 1 página(s) sin hojas vacías
+PDF UI OK: ambientes-ui, 1 página(s) sin hojas vacías
+PDF UI OK: asistencia-cerrada-ui, 4 página(s) sin hojas vacías
+PDF UI OK: estudiantes-ui, 5 página(s) sin hojas vacías
+PDF UI OK: nomina-ui, 5 página(s) sin hojas vacías
+PDF UI OK: grados-ui, 1 página(s) sin hojas vacías

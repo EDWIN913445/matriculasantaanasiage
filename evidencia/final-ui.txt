@@ -1,0 +1,46 @@
+﻿
+> ie-22627-admin@0.1.0 test:ui
+> node tests/browser.mjs
+
+UI OK 1 · Sin sesión: todas las rutas llevan solo al ingreso, sin menú ni solicitudes de datos
+UI OK 2 · Contraseña incorrecta mantiene oculto todo el sistema
+UI OK 3 · Ingreso válido habilita el sistema y respeta la ruta solicitada
+UI OK 4 · Ambiente creado y editado por interfaz; persiste tras recarga
+UI OK 5 · Turno persistido y rechazo visible del horario invertido
+UI OK 6 · Aula y turno vinculados a sección; ambas pantallas muestran relación tras recarga
+UI OK 7 · Fecha no lectiva registrada desde Administración y conservada al recargar
+UI OK 8 · Horario real creado, persistido, editado y cruce rechazado desde UI
+UI OK 9 · Matrícula individual completa desde interfaz
+UI OK 10 · Continuidad 2026–2027 conserva matrícula futura
+UI OK 11 · Cambio de sección persistido e historial visible
+UI OK 12 · CSV y PDF de estudiantes con pocos registros generados
+UI OK 13 · Dos sesiones de navegador envían la misma versión y conservan una sola recepción
+UI OK 14 · Envío de versión 1 y consulta en bandeja tras generar versión 2
+UI OK 15 · Traslado de salida selecciona únicamente matrícula de 2026
+UI OK 16 · Ficha y filtros de 2027 muestran Activo después del traslado 2026
+UI OK 17 · Reingreso y retiro por fechas exactas; día especial bloqueado con motivo
+UI OK 18 · Asistencia guarda, recarga y cierra el mes; PDF corto generado
+UI OK 19 · Pantalla administrativa rechaza afectar un mes cerrado
+UI OK 20 · Tres PDF con 101 registros generados para revisar paginación
+UI OK 21 · Pantallas nuevas revisadas a 1440px y 390px; edición móvil persistida
+UI OK 22 · Consulta, búsqueda y desactivación conservan aula y turno asignados
+UI OK 23 · Edición y retirada de fechas persisten desde interfaz
+UI OK 24 · Consulta por docente/sección y eliminación de bloque verificadas en UI
+UI OK 25 · Cancelar y limpiar asistencia mantienen el guardado por cambios
+UI OK 26 · Interfaz rechaza acceso a nóminas y bandeja para cuenta sin permisos
+UI OK 27 · Bandeja y versión recibida consultadas también en móvil
+UI OK 28 · Cerrar sesión oculta el sistema y cierra el acceso de las demás pestañas
+UI OK 29 · Atrás, recarga y enlace directo no recuperan el sistema después de salir
+UI OK 30 · Una respuesta 401 por sesión vencida retira los datos y devuelve al ingreso
+UI OK 31 · Cuenta creada desde Seguridad; Consulta muestra ficha reducida y menú autorizado en móvil
+UI OK 32 · Restablecer contraseña y desactivar desde Seguridad revocan sesiones y persisten
+UI OK 33 · Filtros de Seguridad y descargas de cuentas/bitácora funcionan desde sus controles
+UI OK 34 · Calendario anual guarda días, clases/recreo y total; recarga conserva 2027 y deja intacto 2026
+UI OK 35 · Vacantes 2027 guardan regulares/NEE/subtotales sin alterar 2026 después de recargar
+UI OK 36 · Ambiente guarda ubicación/m²/condición, conserva vínculo y descarga el filtro aplicado
+UI OK 37 · Horario guarda una clase larga única, ocupa dos franjas y conserva recreo y cinco filtros tras recargar
+UI OK 38 · Resumen pasa Sin datos → Registro parcial → Pendiente de cierre → Cerrado; PDF/Excel siguen disponibles
+UI OK 39 · Los cinco flujos guardan y conservan cambios después de recargar también desde móvil
+UI OK 40 · PDF y Excel descargados desde Estudiantes por sección, versión de Nómina y Grados y secciones
+UI OK 41 · Sin errores JavaScript del navegador
+Base UI aislada conservada: ie22627_ui_20261204_230404_4519

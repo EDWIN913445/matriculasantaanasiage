@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Temporary QA artifacts
+.tmp-reference/
+work/
+*.log
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# TypeScript incremental state
+*.tsbuildinfo
+
+# Local integration test server output
+tests/http-test.log
+output/
+tmp/

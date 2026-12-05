@@ -1,0 +1,439 @@
+
+> ie-22627-admin@0.1.0 test
+> node tests/run.mjs
+
+UNIDAD OK 1 · Matrícula válida queda ACTIVA con apoderado
+UNIDAD OK 2 · RN02 conserva grado y sección al crear
+UNIDAD OK 3 · Rechazo conflicto: fallecido
+UNIDAD OK 4 · Rechazo conflicto: no está activo
+UNIDAD OK 5 · Rechazo conflicto: no está activo
+UNIDAD OK 6 · Rechazo conflicto: ya tiene matrícula activa
+UNIDAD OK 7 · Rechazo validacion: representante
+UNIDAD OK 8 · Rechazo validacion: representante
+UNIDAD OK 9 · Rechazo conflicto: inactivo o cerrado
+UNIDAD OK 10 · Rechazo no_encontrado: Año escolar no encontrado
+UNIDAD OK 11 · Rechazo conflicto: no tiene vacantes
+UNIDAD OK 12 · Rechazo validacion: no pertenece al grado
+UNIDAD OK 13 · Rechazo conflicto: inactivo o cerrado
+UNIDAD OK 14 · Rechazo validacion: fase activa
+UNIDAD OK 15 · Rechazo validacion: dentro del año escolar
+UNIDAD OK 16 · Rechazo conflicto: reingreso
+UNIDAD OK 17 · Rechazo conflicto: asistencia cerrado
+UNIDAD OK 18 · Rechazo validacion: no válida
+UNIDAD OK 19 · Rechazo validacion: Fecha no válida
+UNIDAD OK · 19 comprobaciones unitarias de CrearMatricula
+UNIDAD F2 OK 1 · Estudiantes: alta con apoderado principal y propietario
+UNIDAD F2 OK 2 · Rechazo validacion: DNI debe tener 8
+UNIDAD F2 OK 3 · Rechazo validacion: fuera de rango
+UNIDAD F2 OK 4 · Rechazo validacion: entre uno y diez
+UNIDAD F2 OK 5 · Rechazo validacion: exactamente un representante principal
+UNIDAD F2 OK 6 · Rechazo validacion: ajeno
+UNIDAD F2 OK 7 · Rechazo validacion: Correo
+UNIDAD F2 OK 8 · Rechazo conflicto: Otro usuario
+UNIDAD F2 OK 9 · Rechazo no_encontrado: Estudiante no encontrado
+UNIDAD F2 OK 10 · RN09: baja aplicada a la matrícula con historial, sin borrar datos
+UNIDAD F2 OK 11 · Rechazo conflicto: asistencia cerrado
+UNIDAD F2 OK 12 · Rechazo validacion: no puede preceder
+UNIDAD F2 OK 13 · Rechazo conflicto: reingresar
+UNIDAD F2 OK 14 · Cambio de sección: registra cambio, actualiza sección e historial
+UNIDAD F2 OK 15 · Rechazo conflicto: distinta
+UNIDAD F2 OK 16 · Rechazo validacion: no pertenece al grado
+UNIDAD F2 OK 17 · Rechazo conflicto: vacantes
+UNIDAD F2 OK 18 · Rechazo validacion: posterior al último cambio
+UNIDAD F2 OK 19 · Rechazo conflicto: asistencia cerrado
+UNIDAD F2 OK 20 · Rechazo conflicto: Hay asistencias
+UNIDAD F2 OK 21 · Rechazo prohibido: No tiene acceso
+UNIDAD F2 OK 22 · Rechazo no_encontrado: Matrícula no encontrada
+UNIDAD F2 OK 23 · Traslado de salida: matrícula Trasladado, documentos sin duplicar
+UNIDAD F2 OK 24 · Traslado de ingreso reactiva la ficha
+UNIDAD F2 OK 25 · Rechazo validacion: fallecido
+UNIDAD F2 OK 26 · Rechazo prohibido: Administración
+UNIDAD F2 OK 27 · Rechazo conflicto: no está activa
+UNIDAD F2 OK 28 · Rechazo validacion: Fecha fuera
+UNIDAD F2 OK 29 · Rechazo validacion: documentos
+UNIDAD F2 OK 30 · Rechazo no_encontrado: Institución
+UNIDAD F2 OK 31 · Asistencia: días posteriores a la salida bloqueados (RE)
+UNIDAD F2 OK 32 · Asistencia: estudiante de otra sección no aparece
+UNIDAD F2 OK 33 · Asistencia: guarda celda y aumenta la versión
+UNIDAD F2 OK 34 · Rechazo conflicto: otra sesión
+UNIDAD F2 OK 35 · Rechazo conflicto: Complete todos
+UNIDAD F2 OK 36 · Asistencia: cierra el mes completo
+UNIDAD F2 OK 37 · Rechazo conflicto: solo lectura
+UNIDAD F2 OK 38 · Rechazo conflicto: no lectivos
+UNIDAD F2 OK 39 · Rechazo validacion: no válida
+UNIDAD F2 OK 40 · Rechazo validacion: no pertenece
+UNIDAD F2 OK 41 · Rechazo conflicto: otra sección
+UNIDAD F2 OK 42 · Nóminas: genera V1 con instantánea y número
+UNIDAD F2 OK 43 · Rechazo conflicto: confirme una nueva versión
+UNIDAD F2 OK 44 · Rechazo conflicto: no tiene matrículas activas
+UNIDAD F2 OK 45 · Rechazo validacion: no válida
+UNIDAD F2 OK 46 · Nóminas: envío idempotente y auditado
+UNIDAD F2 OK 47 · Rechazo conflicto: versión no coincide
+UNIDAD F2 OK 48 · Rechazo no_encontrado: Nómina no encontrada
+UNIDAD F2 OK 49 · Horarios: bloque en franjas de clase consecutivas
+UNIDAD F2 OK 50 · Rechazo conflicto: Cruce de horario
+UNIDAD F2 OK 51 · Rechazo conflicto: Cruce de horario
+UNIDAD F2 OK 52 · Horarios: retira un bloque
+UNIDAD F2 OK 53 · Rechazo conflicto: sin recreos
+UNIDAD F2 OK 54 · Rechazo conflicto: días laborables
+UNIDAD F2 OK 55 · Rechazo conflicto: rango del turno
+UNIDAD F2 OK 56 · Rechazo conflicto: Vincule primero un turno
+UNIDAD F2 OK 57 · Rechazo validacion: docente activo
+UNIDAD F2 OK 58 · Rechazo validacion: curso existente
+UNIDAD F2 OK 59 · Rechazo validacion: Día de semana
+UNIDAD F2 OK 60 · Rechazo no_encontrado: Bloque no encontrado
+UNIDAD F2 OK · 60 comprobaciones unitarias de módulos migrados
+UNIDAD F3-6 OK 1 · Pagos: importe normalizado a dos decimales
+UNIDAD F3-6 OK 2 · Rechazo validacion: mayor que cero
+UNIDAD F3-6 OK 3 · Rechazo validacion: dos decimales
+UNIDAD F3-6 OK 4 · Rechazo validacion: importe
+UNIDAD F3-6 OK 5 · Pagos: código de operación normalizado en mayúsculas
+UNIDAD F3-6 OK 6 · Rechazo validacion: código de operación
+UNIDAD F3-6 OK 7 · Rechazo validacion: entre 4 y 40
+UNIDAD F3-6 OK 8 · Pagos: acepta QR en PNG embebido
+UNIDAD F3-6 OK 9 · Rechazo validacion: QR
+UNIDAD F3-6 OK 10 · Rechazo validacion: QR
+UNIDAD F3-6 OK 11 · Rechazo conflicto: no está confirmado
+UNIDAD F3-6 OK 12 · Rechazo conflicto: no está confirmado
+UNIDAD F3-6 OK 13 · Rechazo conflicto: no configuró
+UNIDAD F3-6 OK 14 · Rechazo validacion: 
+UNIDAD F3-6 OK 15 · Pagos: registro con importe configurado, código único y usuario
+UNIDAD F3-6 OK 16 · Pagos: el registro queda en la bitácora del pago
+UNIDAD F3-6 OK 17 · Pagos: la modificación guarda el valor anterior
+UNIDAD F3-6 OK 18 · Rechazo conflicto: ya fue registrado
+UNIDAD F3-6 OK 19 · Rechazo conflicto: Registre primero
+UNIDAD F3-6 OK 20 · Pagos: confirmación manual con usuario confirmador
+UNIDAD F3-6 OK 21 · Rechazo conflicto: ya está confirmado
+UNIDAD F3-6 OK 22 · Rechazo conflicto: ya está confirmado
+UNIDAD F3-6 OK 23 · Rechazo validacion: 
+UNIDAD F3-6 OK 24 · Rechazo conflicto: Solo se puede anular
+UNIDAD F3-6 OK 25 · Pagos: la anulación con motivo vuelve a PENDIENTE y se audita
+UNIDAD F3-6 OK 26 · Rechazo conflicto: 
+UNIDAD F3-6 OK 27 · Rechazo conflicto: 
+UNIDAD F3-6 OK 28 · Rechazo prohibido: No tiene acceso
+UNIDAD F3-6 OK 29 · Turno: conserva la sección actual si ya tiene el turno
+UNIDAD F3-6 OK 30 · Rechazo conflicto: No hay vacantes
+UNIDAD F3-6 OK 31 · Rechazo conflicto: No hay secciones activas
+UNIDAD F3-6 OK 32 · Rechazo conflicto: Las clases ya iniciaron
+UNIDAD F3-6 OK 33 · Rechazo conflicto: no está confirmado
+UNIDAD F3-6 OK 34 · Rechazo validacion: no está disponible
+UNIDAD F3-6 OK 35 · Turno: reubica en la primera sección con vacante, con fecha de matrícula
+UNIDAD F3-6 OK 36 · Turno: el cambio reinicia la selección de cursos
+UNIDAD F3-6 OK 37 · Turno: elegir el mismo turno no genera cambios
+UNIDAD F3-6 OK 38 · Turno: volver a la sección provisional elimina el cambio por turno
+UNIDAD F3-6 OK 39 · Turno: salta las secciones sin vacante
+UNIDAD F3-6 OK 40 · Rechazo conflicto: No hay vacantes
+UNIDAD F3-6 OK 41 · Turno: sin vacante la matrícula conserva su sección
+UNIDAD F3-6 OK 42 · Rechazo conflicto: Las clases ya iniciaron
+UNIDAD F3-6 OK 43 · Rechazo conflicto: cambios de sección registrados
+UNIDAD F3-6 OK 44 · Rechazo conflicto: 
+UNIDAD F3-6 OK 45 · Turno: el historial de asistencia no se reubica
+UNIDAD F3-6 OK 46 · Inscripción: disponibilidad por estado del curso, horario y docente
+UNIDAD F3-6 OK 47 · Rechazo validacion: Seleccione entre
+UNIDAD F3-6 OK 48 · Rechazo validacion: Seleccione entre
+UNIDAD F3-6 OK 49 · Rechazo conflicto: repetido
+UNIDAD F3-6 OK 50 · Rechazo conflicto: Cruce de horario entre Comunicación y Taller A
+UNIDAD F3-6 OK 51 · Inscripción: bloques contiguos (09:30) no son cruce
+UNIDAD F3-6 OK 52 · Rechazo conflicto: no está confirmado
+UNIDAD F3-6 OK 53 · Rechazo conflicto: Elija primero su turno
+UNIDAD F3-6 OK 54 · Rechazo conflicto: no corresponde
+UNIDAD F3-6 OK 55 · Rechazo conflicto: curso inactivo
+UNIDAD F3-6 OK 56 · Rechazo conflicto: Cruce de horario
+UNIDAD F3-6 OK 57 · Inscripción: una selección rechazada no guarda inscripciones parciales
+UNIDAD F3-6 OK 58 · Inscripción: guarda la selección válida completa
+UNIDAD F3-6 OK 59 · Inscripción: una nueva selección reemplaza la anterior
+UNIDAD F3-6 OK 60 · Horario: el bloque guarda el curso y su nombre
+UNIDAD F3-6 OK 61 · Horario: un curso admite varios bloques semanales
+UNIDAD F3-6 OK 62 · Rechazo conflicto: 2 horas pedagógicas
+UNIDAD F3-6 OK 63 · Horario: editar un bloque no cuenta sus propios minutos dos veces
+UNIDAD F3-6 OK 64 · Rechazo conflicto: curso está inactivo
+UNIDAD F3-6 OK 65 · Rechazo validacion: curso existente
+UNIDAD F3-6 OK 66 · Rechazo conflicto: Cruce de ambiente
+UNIDAD F3-6 OK 67 · Rechazo validacion: docente activo
+UNIDAD F3-6 OK 68 · Rechazo validacion: curso existente
+UNIDAD F3-6 OK 69 · Compatibilidad: nombre inequívoco identifica un curso activo
+UNIDAD F3-6 OK · 69 comprobaciones unitarias de las Fases 3 a 6
+OK 1 · Días de febrero bisiesto, febrero regular y abril
+OK 2 · Fines de semana calculados correctamente
+OK 3 · Todos los recursos escolares rechazan lecturas sin sesión, antes de validar parámetros
+OK 4 · Todas las escrituras escolares rechazan peticiones sin sesión
+OK 5 · Administración rechaza leer, guardar o restaurar datos sin sesión
+OK 6 · Solo el estado anónimo de sesión permanece público
+OK 7 · Una sesión válida permite cargar módulos y Administración
+OK 8 · CSRF requerido también para escrituras fuera de nóminas
+OK 9 · Cerrar sesión invalida la cookie anterior en ambas API
+OK 10 · Una cuenta desactivada pierde acceso aunque conserve la cookie
+OK 11 · Inactividad superior a 30 minutos expira la sesión y bloquea ambas API
+OK 12 · Nóminas y envíos rechazan sesiones anónimas
+OK 13 · Acceso local verifica contraseña e inicia sesión
+OK 14 · Alta transaccional de estudiante y representante
+OK 15 · Código de estudiante duplicado rechazado
+OK 16 · Documento duplicado rechazado
+OK 17 · DNI inválido rechazado
+OK 18 · Edición obsoleta de ficha rechazada
+OK 19 · Matrícula anual duplicada rechazada
+OK 20 · Sección llena rechazada por el servidor
+OK 21 · Año cerrado rechazado por guard de seguridad
+OK 22 · Sección cerrada rechazada
+OK 23 · Grado inactivo rechazado
+OK 24 · Cambio a la misma sección rechazado
+OK 25 · Cambio a sección llena rechazado
+OK 26 · Cambio actualiza matrícula e historial
+OK 27 · Guardado administrativo conserva matrículas y referencias
+OK 28 · Administración impide reducir aforo por debajo de ocupación
+OK 29 · Continuidad informa éxito y error individual sin matrícula de origen
+OK 30 · Repetir continuidad no duplica matrículas
+OK 31 · Elegibilidad indica estudiantes ya matriculados
+OK 32 · Nómina persiste instantánea de estudiantes
+OK 33 · Ambientes: código único por sede y capacidad entera positiva
+OK 34 · El código puede repetirse en otra sede
+OK 35 · Turnos: nombre anual único y horario invertido rechazado
+OK 36 · Aula y turno se conservan en consulta independiente
+OK 37 · Desactivar conserva referencias y muestra el estado
+OK 38 · No se asignan catálogos inactivos a nuevas secciones
+OK 39 · Cruces rechazan misma sección con otro docente y mismo docente en otra sección
+OK 40 · Horario: persistencia, cruces, turno, docente y áreas validados en servidor
+OK 41 · Consulta horaria por docente y sección
+OK 42 · Editar turno no invalida bloques guardados
+OK 43 · Eliminar bloque persiste
+OK 44 · Fecha administrativa bloquea asistencia con motivo
+OK 45 · Fecha especial respeta periodo lectivo
+OK 46 · Editar condición lectiva actualiza el calendario compartido
+OK 47 · Retirar fecha conserva registro
+OK 48 · Envío guarda actor, fecha y versión exacta; repetir es idempotente
+OK 49 · Envío rechaza petición sin token de sesión
+OK 50 · Responsable consulta exactamente la versión recibida
+OK 51 · Receptor no puede enviar ni consultar versiones sin envío
+OK 52 · Cuenta de consulta sin permisos de envío ni bandeja
+OK 53 · Primer envío concurrente desde dos conexiones deja una recepción
+OK 54 · Regenerar nómina requiere confirmación de versión
+OK 55 · Asistencia de marzo conserva la sección histórica anterior al cambio
+OK 56 · Día no lectivo bloqueado
+OK 57 · API rechaza escribir día no lectivo
+OK 58 · Cierre incompleto revierte toda la transacción
+OK 59 · Guardado completo queda pendiente de cierre
+OK 60 · Edición concurrente de asistencia rechazada
+OK 61 · Cierre de mes persistido
+OK 62 · Mes cerrado de solo lectura en servidor
+OK 63 · No se alteran días no lectivos de mes cerrado
+OK 64 · Traslado de salida persiste estado, documentos e historial
+OK 65 · Traslado determina estado especial a partir de su fecha
+OK 66 · Nómina histórica no cambia tras traslado
+OK 67 · Trasladar matrícula 2026 conserva activa la matrícula 2027
+OK 68 · Ficha usa estado de matrícula del año consultado
+OK 69 · Filtros por año respetan el estado de su matrícula
+OK 70 · Asistencia 2027 editable tras salida 2026
+OK 71 · Reingreso: una fila, editable 9/17, Trasladado 13, Retirado 23 de marzo
+OK 72 · Cambio de estado conserva los apellidos del estudiante
+OK 73 · Reingreso conserva asistencias históricas válidas
+OK 74 · Filtros de condición usan el último intervalo del año después del reingreso
+OK 75 · Combinar intervalos produce el mismo resultado con orden inverso
+OK 76 · Mes cerrado rechaza editar, retirar, mover o cambiar condición de fecha especial
+OK 77 · Fecha con asistencia registrada rechaza cambio de calendario
+OK 78 · Versión 1 enviada sigue recibida después de generar versión 2
+OK 79 · Búsqueda y paginación desde servidor
+OK 80 · Recurso inexistente responde 404
+OK 81 · Validación de campos obligatorios responde 422
+OK 82 · Dos conexiones simultáneas no consumen la misma última vacante
+OK 83 · Aforo conservado tras la carrera de matrícula
+OK 84 · Colisión de usuario no modifica otra cuenta
+OK 85 · Lectura limitada no recibe personal ni secciones ajenas
+OK 86 · Consulta rechaza escrituras, guardado global, recursos sensibles y solicitudes directas a otra sección
+OK 87 · Lista de consulta limita datos personales
+OK 88 · Datos de exportación y paginación quedan limitados por el servidor
+OK 89 · Cambio de ámbitos revoca una sesión ya emitida
+OK 90 · Cuenta sin ámbitos no obtiene alumnos
+OK 91 · Restablecer contraseña revoca sesiones e invalida la clave anterior
+OK 92 · Desactivar cuenta revoca el acceso sin depender del navegador
+OK 93 · Docente registra en su sección, sin ficha privada ni cierre implícito
+OK 94 · Cierre mensual disponible solo tras concesión específica
+OK 95 · Resumen mensual refleja estado cerrado y conserva la hoja para PDF
+OK 96 · Secretaría crea ficha propia pendiente de matrícula
+OK 97 · Emisor carece de acceso general a fichas, asistencia y cuentas
+OK 98 · Receptor solo ve versiones recibidas correspondientes a su ámbito
+OK 99 · Vacantes 2027 persisten sin modificar 2026
+OK 100 · Vacantes rechazan negativos, decimales y texto en el servidor
+OK 101 · Ambiente conserva ubicación, superficie y condición física separada del estado
+OK 102 · Días y franjas de 2027 persisten sin modificar el calendario 2026
+OK 103 · Franjas rechazan cruces y horas fuera del turno
+OK 104 · Una clase puede ocupar varias franjas y no invadir un recreo
+OK 105 · Resumen y hoja identifican el año real al cruzar diciembre
+OK 106 · Restauración demo deshabilitada también para Administración
+OK 107 · Bitácora restringida registra acciones sin contraseñas, tokens ni fichas
+OK 108 · Intentos de ingreso repetidos quedan limitados por cuenta e IP
+OK 109 · Franjas contiguas desordenadas conservan una clase larga existente
+OK 110 · Cambiar turno o calendario no deja clases sobre un hueco o recreo
+OK 111 · Continuidad lista la elegibilidad de la misma matrícula autorizada
+OK 112 · Continuidad no usa una matrícula activa de otro ámbito
+OK 113 · Ficha, estado y condición se calculan con matrículas autorizadas
+OK 114 · Ficha compartida y matrícula de origen ajena rechazan escrituras directas
+OK 115 · Secretaría cambia sección sin enviar año; servidor valida origen y destino
+OK 116 · Enero del año calendario siguiente se registra y cierra
+OK 117 · Cierre de enero protege matrícula, retiro, traslado, cambio y fecha especial desde diciembre
+OK 118 · Una matrícula de febrero posterior a enero cerrado sigue permitida
+OK 119 · Fechas del año con asistencia son inmutables y periodos/meses fuera de límites se rechazan
+OK 120 · Reporte supera la página máxima de API con 101 filas
+OK 121 · Filtros y paginación de bitácora incluyen la fila 101 sin repetir IDs
+OK 122 · Descargas reales PDF/XLSX/CSV autorizadas: enrollments
+OK 123 · Descargas reales PDF/XLSX/CSV autorizadas: payroll
+OK 124 · Descargas reales PDF/XLSX/CSV autorizadas: attendance
+OK 125 · Descargas reales PDF/XLSX/CSV autorizadas: grades
+OK 126 · Descargas reales PDF/XLSX/CSV autorizadas: rooms
+OK 127 · Descargas reales PDF/XLSX/CSV autorizadas: accounts
+OK 128 · Descargas reales PDF/XLSX/CSV autorizadas: audit
+OK 129 · Asistencia exporta 101 estudiantes completos más allá de la página visible
+OK 130 · Exportación completa y nómina V1 conservada después de generar V2
+OK 131 · Exportaciones rechazan ámbitos ajenos y recursos administrativos para Consulta
+OK 132 · Docente, Secretaría, Emisor y Receptor conservan restricciones en descargas; receptor exporta solo V1 recibida
+OK 133 · Descargas también rechazan una sesión cerrada
+OK 134 · Fases 3 a 6: los recursos nuevos rechazan sesiones anónimas
+OK 135 · Fase 6: el bloque queda vinculado al curso y conserva el nombre del área
+OK 136 · Fase 6: un curso no supera sus horas pedagógicas semanales
+OK 137 · Fase 6: varios cursos y bloques semanales por sección
+OK 138 · Fase 6: la sección no admite bloques superpuestos
+OK 139 · Fase 6: el curso debe pertenecer a la sección del bloque
+OK 140 · Fase 6: un docente inactivo no recibe programación nueva
+OK 141 · Fase 6: la migración vincula filas antiguas por nombre y conserva las que no coinciden
+OK 142 · Fase 6: el reporte lista bloques sin curso y la cobertura de horas por curso
+OK 143 · Fase 6: un curso inactivo conserva su historial y no admite programación nueva
+OK 144 · Fase 3: cada matrícula nace con su pago PENDIENTE
+OK 145 · Fase 3: sin importe ni QR configurados no se registran pagos (no hay importes por defecto)
+OK 146 · Fase 3: Administración configura importe, QR e inicio de clases del año
+OK 147 · Fase 3: el registro guarda método, código único normalizado e importe configurado
+OK 148 · Fase 3: un código de operación no se repite entre pagos
+OK 149 · Fase 3: sin pago confirmado el servidor bloquea turno, cursos y descarga del horario
+OK 150 · Fase 3: Secretaría sin permiso asignado no confirma pagos ni configura importes
+OK 151 · Fase 3: el personal autorizado confirma el pago con usuario y fecha
+OK 152 · Fase 3: la anulación exige motivo y devuelve el pago a PENDIENTE
+OK 153 · Fase 3: creación, registro, modificación, confirmación y anulación quedan auditadas
+OK 154 · Fase 3: el detalle del pago incluye estudiante y bitácora
+OK 155 · Fase 4: Administración crea la cuenta del estudiante sin ámbitos de personal
+OK 156 · Fase 4: una sola cuenta por estudiante
+OK 157 · Fase 4: el portal muestra matrícula, pago, QR y turnos de su grado
+OK 158 · Fase 4: el estudiante no accede a recursos del personal, a los datos institucionales ni a matrículas ajenas
+OK 159 · Seguridad: las escrituras del portal exigen el token CSRF de la sesión
+OK 160 · Fase 4: un pago confirmado no se modifica desde el portal
+OK 161 · Fase 5: el turno reubica en una sección del grado con vacante, fechada en la matrícula
+OK 162 · Fase 5: la oferta corresponde a la sección y turno, y excluye cursos inactivos
+OK 163 · Fase 5: inscripciones inválidas (inactivo, duplicado, ajeno o vacío) no guardan nada
+OK 164 · Fase 5: la inscripción atómica genera el horario personal
+OK 165 · Fase 5: el estudiante descarga su horario en PDF con el motor existente
+OK 166 · Fase 5: sin vacante en el turno elegido no hay reubicación
+OK 167 · Fase 5: Secretaría consulta la matrícula en línea del estudiante
+OK 168 · RF04: el reporte informa las inscripciones por curso (oferta)
+OK 169 · Fase 5: volver al turno inicial restaura la sección provisional y reinicia los cursos
+OK 170 · Fase 5: después del inicio de clases el turno ya no se cambia desde el portal
+OK 171 · RN01: la lista de continuidad excluye al estudiante que no está ACTIVO
+OK 172 · RN01: el año de destino debe ser posterior al de origen
+OK 173 · RF07: Administración registra código y habilita o inhabilita cursos
+OK 174 · RN10: el código de curso es único en la sección sin distinguir mayúsculas
+
+174 comprobaciones correctas. Base aislada conservada: ie22627_test_20261205_010517_b242
+INSTALACIÓN OK 1 · Dos migraciones crean instalación vacía sin cuentas ni ejemplos
+INSTALACIÓN OK 2 · Primer administrador creado por stdin con contraseña aleatoria
+INSTALACIÓN OK 3 · Repetir creación inicial se rechaza y conserva la cuenta existente
+INSTALACIÓN OK 4 · La cuenta inicial inicia una sesión real con CSRF
+INSTALACIÓN OK 5 · Cuenta MariaDB con solo SELECT/INSERT/UPDATE/DELETE inicia sesión y guarda Administración
+INSTALACIÓN OK 6 · Cuenta operativa carece de permisos para crear tablas
+INSTALACIÓN OK 7 · Producción configura cookies Secure/HttpOnly/SameSite y rechaza HTTP
+Base de instalación vacía conservada: ie22627_install_20261205_010535_b637c6
+AUDITORÍA OK A-schedule-Activo-CONFIRMADO-pdf
+AUDITORÍA OK A-schedule-Activo-CONFIRMADO-xlsx
+AUDITORÍA OK A-schedule-Activo-CONFIRMADO-csv
+AUDITORÍA OK A-schedule-Activo-PENDIENTE-pdf
+AUDITORÍA OK A-schedule-Activo-PENDIENTE-xlsx
+AUDITORÍA OK A-schedule-Activo-PENDIENTE-csv
+AUDITORÍA OK A-schedule-Retirado-CONFIRMADO-pdf
+AUDITORÍA OK A-schedule-Retirado-CONFIRMADO-xlsx
+AUDITORÍA OK A-schedule-Retirado-CONFIRMADO-csv
+AUDITORÍA OK A-schedule-Retirado-PENDIENTE-pdf
+AUDITORÍA OK A-schedule-Retirado-PENDIENTE-xlsx
+AUDITORÍA OK A-schedule-Retirado-PENDIENTE-csv
+AUDITORÍA OK A-schedule-Trasladado-CONFIRMADO-pdf
+AUDITORÍA OK A-schedule-Trasladado-CONFIRMADO-xlsx
+AUDITORÍA OK A-schedule-Trasladado-CONFIRMADO-csv
+AUDITORÍA OK A-schedule-Trasladado-PENDIENTE-pdf
+AUDITORÍA OK A-schedule-Trasladado-PENDIENTE-xlsx
+AUDITORÍA OK A-schedule-Trasladado-PENDIENTE-csv
+AUDITORÍA OK A-schedule-Fallecido-CONFIRMADO-pdf
+AUDITORÍA OK A-schedule-Fallecido-CONFIRMADO-xlsx
+AUDITORÍA OK A-schedule-Fallecido-CONFIRMADO-csv
+AUDITORÍA OK A-schedule-Fallecido-PENDIENTE-pdf
+AUDITORÍA OK A-schedule-Fallecido-PENDIENTE-xlsx
+AUDITORÍA OK A-schedule-Fallecido-PENDIENTE-csv
+AUDITORÍA OK A-my-schedule-Activo-CONFIRMADO-pdf
+AUDITORÍA OK A-my-schedule-Activo-CONFIRMADO-xlsx
+AUDITORÍA OK A-my-schedule-Activo-CONFIRMADO-csv
+AUDITORÍA OK A-my-schedule-Activo-PENDIENTE-pdf
+AUDITORÍA OK A-my-schedule-Activo-PENDIENTE-xlsx
+AUDITORÍA OK A-my-schedule-Activo-PENDIENTE-csv
+AUDITORÍA OK A-my-schedule-Retirado-CONFIRMADO-pdf
+AUDITORÍA OK A-my-schedule-Retirado-CONFIRMADO-xlsx
+AUDITORÍA OK A-my-schedule-Retirado-CONFIRMADO-csv
+AUDITORÍA OK A-my-schedule-Retirado-PENDIENTE-pdf
+AUDITORÍA OK A-my-schedule-Retirado-PENDIENTE-xlsx
+AUDITORÍA OK A-my-schedule-Retirado-PENDIENTE-csv
+AUDITORÍA OK A-my-schedule-Trasladado-CONFIRMADO-pdf
+AUDITORÍA OK A-my-schedule-Trasladado-CONFIRMADO-xlsx
+AUDITORÍA OK A-my-schedule-Trasladado-CONFIRMADO-csv
+AUDITORÍA OK A-my-schedule-Trasladado-PENDIENTE-pdf
+AUDITORÍA OK A-my-schedule-Trasladado-PENDIENTE-xlsx
+AUDITORÍA OK A-my-schedule-Trasladado-PENDIENTE-csv
+AUDITORÍA OK A-my-schedule-Fallecido-CONFIRMADO-pdf
+AUDITORÍA OK A-my-schedule-Fallecido-CONFIRMADO-xlsx
+AUDITORÍA OK A-my-schedule-Fallecido-CONFIRMADO-csv
+AUDITORÍA OK A-my-schedule-Fallecido-PENDIENTE-pdf
+AUDITORÍA OK A-my-schedule-Fallecido-PENDIENTE-xlsx
+AUDITORÍA OK A-my-schedule-Fallecido-PENDIENTE-csv
+AUDITORÍA OK B-migración-con-estudiante
+AUDITORÍA OK C-diez-minutos
+AUDITORÍA OK C-oferta-incompleta
+AUDITORÍA OK D-candidatos-0
+AUDITORÍA OK D-candidatos-1
+AUDITORÍA OK D-candidatos-2
+AUDITORÍA OK E-alta-sin-curso
+AUDITORÍA OK F-turno-provisional-no-confirmado
+AUDITORÍA OK G-código-global
+AUDITORÍA OK H-contacto-obligatorio
+AUDITORÍA OK I-rechazo-auditado
+AUDITORÍA OK C-múltiplos-y-total-exacto
+AUDITORÍA OK F-confirmar-mismo-turno-y-rollback
+AUDITORÍA OK A-pertenencia-todos-los-formatos
+AUDITORÍA OK G-catálogo-compartido-y-conservación
+AUDITORÍA OK G-alta-sin-código-y-cambio-duplicado
+AUDITORÍA OK H-teléfono-o-correo-y-legado
+AUDITORÍA OK I-confirmaciones-simultáneas
+AUDITORÍA OK I-anulaciones-simultáneas
+AUDITORÍA OK I-confirmación-frente-anulación
+AUDITORÍA OK I-operación-duplicada-concurrente
+AUDITORÍA OK F-última-vacante-dos-estudiantes
+AUDITORÍA OK F-turno-concurrente-con-inscripción
+Base ficticia: ie22627_test_20261205_010539_7448
+Hallazgos pendientes: 0
+ACTUALIZACIÓN OK 1 · La base con datos tiene exactamente la estructura de la entrega original
+ACTUALIZACIÓN OK 2 · migrate.php ejecución 1 termina sin error
+ACTUALIZACIÓN OK 3 · migrate.php ejecución 2 termina sin error
+ACTUALIZACIÓN OK 4 · Se conservan accounts (7 filas) tras dos migraciones
+ACTUALIZACIÓN OK 5 · Se conservan permisos (1 filas) tras dos migraciones
+ACTUALIZACIÓN OK 6 · Se conservan ámbitos (23 filas) tras dos migraciones
+ACTUALIZACIÓN OK 7 · Se conservan vínculos (1 filas) tras dos migraciones
+ACTUALIZACIÓN OK 8 · Se conservan pagos (1 filas) tras dos migraciones
+ACTUALIZACIÓN OK 9 · Se conservan eventos (1 filas) tras dos migraciones
+ACTUALIZACIÓN OK 10 · Se conservan matrículas (1 filas) tras dos migraciones
+ACTUALIZACIÓN OK 11 · El rol estudiante sigue admitido
+ACTUALIZACIÓN OK 12 · Bloque con una sola coincidencia queda vinculado
+ACTUALIZACIÓN OK 13 · Bloque con dos candidatos conserva course_id NULL
+ACTUALIZACIÓN OK 14 · Bloque sin candidatos conserva course_id NULL
+ACTUALIZACIÓN OK 15 · El reporte declara la ambigüedad con sus dos candidatos
+ACTUALIZACIÓN OK 16 · El reporte declara el bloque sin coincidencia
+ACTUALIZACIÓN OK 17 · Código único se adopta en el catálogo institucional
+ACTUALIZACIÓN OK 18 · Códigos duplicados no se adoptan arbitrariamente
+ACTUALIZACIÓN OK 19 · El código anterior duplicado se conserva en legacy_code
+ACTUALIZACIÓN OK 20 · El reporte lista los cursos pendientes de código institucional
+ACTUALIZACIÓN OK 21 · Toda oferta queda enlazada a su curso de catálogo
+ACTUALIZACIÓN OK 22 · El catálogo rechaza un código repetido sin distinguir mayúsculas
+ACTUALIZACIÓN OK 23 · El espejo courses.code no conserva el duplicado no adoptado
+ACTUALIZACIÓN OK 24 · Guardar sin cambios conserva el código anterior
+ACTUALIZACIÓN OK 25 · Dos cursos con el mismo código en un guardado se rechazan con 409
+ACTUALIZACIÓN OK 26 · Asignar códigos distintos regulariza los cursos pendientes
+26 comprobaciones de actualización correctas. Bases conservadas: ie22627_test_original_20261205_070550_2848, ie22627_test_upgrade_20261205_070550_2848

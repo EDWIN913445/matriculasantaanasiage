@@ -1,0 +1,198 @@
+{
+  "started": "2026-12-05T02:33:07.502Z",
+  "duration_s": 302.7,
+  "virtual_users": 20,
+  "think_time_s": "1–3",
+  "database": "ie22627_test_carga_20261204_213230_aafc",
+  "hardware": {
+    "cpu": "AMD Ryzen 7 5700U with Radeon Graphics         ",
+    "logical_cpus": 16,
+    "ram_gb": 13.8,
+    "os": "Windows_NT 10.0.26300",
+    "node": "v26.14.0",
+    "server": "Server version: Apache/2.4.58 (Win64)",
+    "php": "8.1.25 opcache=0",
+    "mariadb": "MariaDB del servidor de pruebas aislado (mismo equipo)"
+  },
+  "volume_before": {
+    "students": 600,
+    "enrollments": 540,
+    "attendance_records": 21060,
+    "payments": 540,
+    "local_users": 26,
+    "sections": 5
+  },
+  "volume_after": {
+    "students": 999,
+    "enrollments": 939,
+    "attendance_records": 21060,
+    "payments": 939
+  },
+  "total": {
+    "n": 3852,
+    "p50": 85,
+    "p95": 867,
+    "p99": 1241,
+    "max": 2035,
+    "under3s": 100
+  },
+  "requests_per_s": 12.7,
+  "errors": 0,
+  "error_rate": 0,
+  "endpoints": {
+    "accounts.list": {
+      "n": 38,
+      "p50": 109,
+      "p95": 141,
+      "p99": 148,
+      "max": 148,
+      "under3s": 100
+    },
+    "attendance.save": {
+      "n": 174,
+      "p50": 764,
+      "p95": 1315,
+      "p99": 1603,
+      "max": 2035,
+      "under3s": 100
+    },
+    "attendance.sheet": {
+      "n": 272,
+      "p50": 408,
+      "p95": 477,
+      "p99": 524,
+      "max": 531,
+      "under3s": 100
+    },
+    "audit.list": {
+      "n": 48,
+      "p50": 50,
+      "p95": 71,
+      "p99": 74,
+      "max": 74,
+      "under3s": 100
+    },
+    "catalogs": {
+      "n": 350,
+      "p50": 52,
+      "p95": 72,
+      "p99": 83,
+      "max": 100,
+      "under3s": 100
+    },
+    "data.get": {
+      "n": 262,
+      "p50": 48,
+      "p95": 68,
+      "p99": 77,
+      "max": 98,
+      "under3s": 100
+    },
+    "enrollments.create": {
+      "n": 399,
+      "p50": 105,
+      "p95": 708,
+      "p99": 811,
+      "max": 1349,
+      "under3s": 100
+    },
+    "enrollments.list": {
+      "n": 196,
+      "p50": 80,
+      "p95": 106,
+      "p99": 127,
+      "max": 134,
+      "under3s": 100
+    },
+    "export.pdf": {
+      "n": 185,
+      "p50": 1030,
+      "p95": 1259,
+      "p99": 1322,
+      "max": 1328,
+      "under3s": 100
+    },
+    "payments.list": {
+      "n": 214,
+      "p50": 84,
+      "p95": 109,
+      "p99": 116,
+      "max": 143,
+      "under3s": 100
+    },
+    "schedule-catalogs": {
+      "n": 87,
+      "p50": 61,
+      "p95": 77,
+      "p99": 99,
+      "max": 99,
+      "under3s": 100
+    },
+    "schedule-links": {
+      "n": 52,
+      "p50": 47,
+      "p95": 64,
+      "p99": 76,
+      "max": 76,
+      "under3s": 100
+    },
+    "session": {
+      "n": 350,
+      "p50": 43,
+      "p95": 59,
+      "p99": 74,
+      "max": 91,
+      "under3s": 100
+    },
+    "session.login": {
+      "n": 20,
+      "p50": 1029,
+      "p95": 1500,
+      "p99": 1554,
+      "max": 1554,
+      "under3s": 100
+    },
+    "students.create": {
+      "n": 399,
+      "p50": 111,
+      "p95": 847,
+      "p99": 1444,
+      "max": 1719,
+      "under3s": 100
+    },
+    "students.list": {
+      "n": 201,
+      "p50": 89,
+      "p95": 110,
+      "p99": 127,
+      "max": 134,
+      "under3s": 100
+    },
+    "students.search": {
+      "n": 212,
+      "p50": 95,
+      "p95": 118,
+      "p99": 133,
+      "max": 154,
+      "under3s": 100
+    },
+    "summary": {
+      "n": 350,
+      "p50": 67,
+      "p95": 85,
+      "p99": 97,
+      "max": 103,
+      "under3s": 100
+    },
+    "vacancies": {
+      "n": 43,
+      "p50": 45,
+      "p95": 60,
+      "p99": 73,
+      "max": 73,
+      "under3s": 100
+    }
+  },
+  "failures": [],
+  "passed": true
+}

@@ -1,0 +1,24 @@
+Base aislada: ie22627_test_carga_20261205_011319_17da · volumen {"students":600,"enrollments":540,"attendance_records":21060,"payments":540,"local_users":26,"sections":5} · preparada en 9.9 s
+Duración 302 s · 20 usuarios · 4354 solicitudes (14.4/s) · errores 0
+Global: p50 33 ms · p95 232 ms · p99 401 ms · máx 730 ms · <3 s: 100%
+  accounts.list        n=   46 p50=   30 p95=   48 máx=  317 ms
+  attendance.save      n=  225 p50=  173 p95=  265 máx=  507 ms
+  attendance.sheet     n=  323 p50=  102 p95=  123 máx=  340 ms
+  audit.list           n=   52 p50=   33 p95=   49 máx=   51 ms
+  catalogs             n=  405 p50=   11 p95=   34 máx=  130 ms
+  data.get             n=  286 p50=   20 p95=   40 máx=  276 ms
+  enrollments.create   n=  449 p50=   30 p95=  138 máx=  308 ms
+  enrollments.list     n=  223 p50=   31 p95=   59 máx=  222 ms
+  export.pdf           n=  206 p50=  319 p95=  497 máx=  730 ms
+  payments.list        n=  198 p50=   42 p95=   67 máx=  226 ms
+  schedule-catalogs    n=  114 p50=   36 p95=   53 máx=  261 ms
+  schedule-links       n=   42 p50=   35 p95=   58 máx=   62 ms
+  session              n=  405 p50=   26 p95=   49 máx=   55 ms
+  session.login        n=   20 p50=   91 p95=  159 máx=  215 ms
+  students.create      n=  449 p50=   50 p95=  147 máx=  548 ms
+  students.list        n=  226 p50=   33 p95=   61 máx=   94 ms
+  students.search      n=  226 p50=   36 p95=   66 máx=  262 ms
+  summary              n=  405 p50=   15 p95=   38 máx=  133 ms
+  vacancies            n=   54 p50=   18 p95=   35 máx=   38 ms
+CARGA OK: 95 % o más bajo 3 s y sin errores
+carga 0

@@ -1,0 +1,29 @@
+Prueba de carga (Fase 8) - inicio 2026-12-05T02:33:07.502Z UTC
+Hardware: AMD Ryzen 7 5700U with Radeon Graphics          (16 hilos), RAM 13.8 GB, Windows_NT 10.0.26300; Server version: Apache/2.4.58 (Win64); PHP 8.1.25 opcache=0; MariaDB del servidor de pruebas aislado (mismo equipo); cliente de carga Node v26.14.0 en el mismo equipo
+Configuración: Apache mod_php (ThreadsPerChild 64), IE22627_ENV=test, opcache desactivado (configuración de XAMPP por defecto)
+Escenario: 20 usuarios virtuales (2 administración, 4 docentes, 14 secretaría), tiempo de lectura 1â€“3 s, duración 302.7 s
+Volumen antes: {"students":600,"enrollments":540,"attendance_records":21060,"payments":540,"local_users":26,"sections":5} · después: {"students":999,"enrollments":939,"attendance_records":21060,"payments":939}
+
+Base aislada: ie22627_test_carga_20261204_213230_aafc · volumen {"students":600,"enrollments":540,"attendance_records":21060,"payments":540,"local_users":26,"sections":5} · preparada en 29.1 s
+Duración 302.7 s · 20 usuarios · 3852 solicitudes (12.7/s) · errores 0
+Global: p50 85 ms · p95 867 ms · p99 1241 ms · máx 2035 ms · <3 s: 100%
+  accounts.list        n=   38 p50=  109 p95=  141 máx=  148 ms
+  attendance.save      n=  174 p50=  764 p95= 1315 máx= 2035 ms
+  attendance.sheet     n=  272 p50=  408 p95=  477 máx=  531 ms
+  audit.list           n=   48 p50=   50 p95=   71 máx=   74 ms
+  catalogs             n=  350 p50=   52 p95=   72 máx=  100 ms
+  data.get             n=  262 p50=   48 p95=   68 máx=   98 ms
+  enrollments.create   n=  399 p50=  105 p95=  708 máx= 1349 ms
+  enrollments.list     n=  196 p50=   80 p95=  106 máx=  134 ms
+  export.pdf           n=  185 p50= 1030 p95= 1259 máx= 1328 ms
+  payments.list        n=  214 p50=   84 p95=  109 máx=  143 ms
+  schedule-catalogs    n=   87 p50=   61 p95=   77 máx=   99 ms
+  schedule-links       n=   52 p50=   47 p95=   64 máx=   76 ms
+  session              n=  350 p50=   43 p95=   59 máx=   91 ms
+  session.login        n=   20 p50= 1029 p95= 1500 máx= 1554 ms
+  students.create      n=  399 p50=  111 p95=  847 máx= 1719 ms
+  students.list        n=  201 p50=   89 p95=  110 máx=  134 ms
+  students.search      n=  212 p50=   95 p95=  118 máx=  154 ms
+  summary              n=  350 p50=   67 p95=   85 máx=  103 ms
+  vacancies            n=   43 p50=   45 p95=   60 máx=   73 ms
+CARGA OK: 95 % o más bajo 3 s y sin errores

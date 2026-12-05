@@ -1,0 +1,167 @@
+﻿
+> ie-22627-admin@0.1.0 test
+> node tests/run.mjs
+
+UNIDAD OK 1 · Matrícula válida queda ACTIVA con apoderado
+UNIDAD OK 2 · RN02 conserva grado y sección al crear
+UNIDAD OK 3 · Rechazo conflicto: fallecido
+UNIDAD OK 4 · Rechazo conflicto: no está activo
+UNIDAD OK 5 · Rechazo conflicto: no está activo
+UNIDAD OK 6 · Rechazo conflicto: ya tiene matrícula activa
+UNIDAD OK 7 · Rechazo validacion: representante
+UNIDAD OK 8 · Rechazo validacion: representante
+UNIDAD OK 9 · Rechazo conflicto: inactivo o cerrado
+UNIDAD OK 10 · Rechazo no_encontrado: Año escolar no encontrado
+UNIDAD OK 11 · Rechazo conflicto: no tiene vacantes
+UNIDAD OK 12 · Rechazo validacion: no pertenece al grado
+UNIDAD OK 13 · Rechazo conflicto: inactivo o cerrado
+UNIDAD OK 14 · Rechazo validacion: fase activa
+UNIDAD OK 15 · Rechazo validacion: dentro del año escolar
+UNIDAD OK 16 · Rechazo conflicto: reingreso
+UNIDAD OK 17 · Rechazo conflicto: asistencia cerrado
+UNIDAD OK 18 · Rechazo validacion: no válida
+UNIDAD OK 19 · Rechazo validacion: Fecha no válida
+UNIDAD OK · 19 comprobaciones unitarias de CrearMatricula
+OK 1 · Días de febrero bisiesto, febrero regular y abril
+OK 2 · Fines de semana calculados correctamente
+OK 3 · Todos los recursos escolares rechazan lecturas sin sesión, antes de validar parámetros
+OK 4 · Todas las escrituras escolares rechazan peticiones sin sesión
+OK 5 · Administración rechaza leer, guardar o restaurar datos sin sesión
+OK 6 · Solo el estado anónimo de sesión permanece público
+OK 7 · Una sesión válida permite cargar módulos y Administración
+OK 8 · CSRF requerido también para escrituras fuera de nóminas
+OK 9 · Cerrar sesión invalida la cookie anterior en ambas API
+OK 10 · Una cuenta desactivada pierde acceso aunque conserve la cookie
+OK 11 · Inactividad superior a 30 minutos expira la sesión y bloquea ambas API
+OK 12 · Nóminas y envíos rechazan sesiones anónimas
+OK 13 · Acceso local verifica contraseña e inicia sesión
+OK 14 · Alta transaccional de estudiante y representante
+OK 15 · Código de estudiante duplicado rechazado
+OK 16 · Documento duplicado rechazado
+OK 17 · DNI inválido rechazado
+OK 18 · Edición obsoleta de ficha rechazada
+OK 19 · Matrícula anual duplicada rechazada
+OK 20 · Sección llena rechazada por el servidor
+OK 21 · Año cerrado rechazado por guard de seguridad
+OK 22 · Sección cerrada rechazada
+OK 23 · Grado inactivo rechazado
+OK 24 · Cambio a la misma sección rechazado
+OK 25 · Cambio a sección llena rechazado
+OK 26 · Cambio actualiza matrícula e historial
+OK 27 · Guardado administrativo conserva matrículas y referencias
+OK 28 · Administración impide reducir aforo por debajo de ocupación
+OK 29 · Continuidad informa éxito y error individual sin matrícula de origen
+OK 30 · Repetir continuidad no duplica matrículas
+OK 31 · Elegibilidad indica estudiantes ya matriculados
+OK 32 · Nómina persiste instantánea de estudiantes
+OK 33 · Ambientes: código único por sede y capacidad entera positiva
+OK 34 · El código puede repetirse en otra sede
+OK 35 · Turnos: nombre anual único y horario invertido rechazado
+OK 36 · Aula y turno se conservan en consulta independiente
+OK 37 · Desactivar conserva referencias y muestra el estado
+OK 38 · No se asignan catálogos inactivos a nuevas secciones
+OK 39 · Cruces rechazan misma sección con otro docente y mismo docente en otra sección
+OK 40 · Horario: persistencia, cruces, turno, docente y áreas validados en servidor
+OK 41 · Consulta horaria por docente y sección
+OK 42 · Editar turno no invalida bloques guardados
+OK 43 · Eliminar bloque persiste
+OK 44 · Fecha administrativa bloquea asistencia con motivo
+OK 45 · Fecha especial respeta periodo lectivo
+OK 46 · Editar condición lectiva actualiza el calendario compartido
+OK 47 · Retirar fecha conserva registro
+OK 48 · Envío guarda actor, fecha y versión exacta; repetir es idempotente
+OK 49 · Envío rechaza petición sin token de sesión
+OK 50 · Responsable consulta exactamente la versión recibida
+OK 51 · Receptor no puede enviar ni consultar versiones sin envío
+OK 52 · Cuenta de consulta sin permisos de envío ni bandeja
+OK 53 · Primer envío concurrente desde dos conexiones deja una recepción
+OK 54 · Regenerar nómina requiere confirmación de versión
+OK 55 · Asistencia de marzo conserva la sección histórica anterior al cambio
+OK 56 · Día no lectivo bloqueado
+OK 57 · API rechaza escribir día no lectivo
+OK 58 · Cierre incompleto revierte toda la transacción
+OK 59 · Guardado completo queda pendiente de cierre
+OK 60 · Edición concurrente de asistencia rechazada
+OK 61 · Cierre de mes persistido
+OK 62 · Mes cerrado de solo lectura en servidor
+OK 63 · No se alteran días no lectivos de mes cerrado
+OK 64 · Traslado de salida persiste estado, documentos e historial
+OK 65 · Traslado determina estado especial a partir de su fecha
+OK 66 · Nómina histórica no cambia tras traslado
+OK 67 · Trasladar matrícula 2026 conserva activa la matrícula 2027
+OK 68 · Ficha usa estado de matrícula del año consultado
+OK 69 · Filtros por año respetan el estado de su matrícula
+OK 70 · Asistencia 2027 editable tras salida 2026
+OK 71 · Reingreso: una fila, editable 9/17, Trasladado 13, Retirado 23 de marzo
+OK 72 · Cambio de estado conserva los apellidos del estudiante
+OK 73 · Reingreso conserva asistencias históricas válidas
+OK 74 · Filtros de condición usan el último intervalo del año después del reingreso
+OK 75 · Combinar intervalos produce el mismo resultado con orden inverso
+OK 76 · Mes cerrado rechaza editar, retirar, mover o cambiar condición de fecha especial
+OK 77 · Fecha con asistencia registrada rechaza cambio de calendario
+OK 78 · Versión 1 enviada sigue recibida después de generar versión 2
+OK 79 · Búsqueda y paginación desde servidor
+OK 80 · Recurso inexistente responde 404
+OK 81 · Validación de campos obligatorios responde 422
+OK 82 · Dos conexiones simultáneas no consumen la misma última vacante
+OK 83 · Aforo conservado tras la carrera de matrícula
+OK 84 · Colisión de usuario no modifica otra cuenta
+OK 85 · Lectura limitada no recibe personal ni secciones ajenas
+OK 86 · Consulta rechaza escrituras, guardado global, recursos sensibles y solicitudes directas a otra sección
+OK 87 · Lista de consulta limita datos personales
+OK 88 · Datos de exportación y paginación quedan limitados por el servidor
+OK 89 · Cambio de ámbitos revoca una sesión ya emitida
+OK 90 · Cuenta sin ámbitos no obtiene alumnos
+OK 91 · Restablecer contraseña revoca sesiones e invalida la clave anterior
+OK 92 · Desactivar cuenta revoca el acceso sin depender del navegador
+OK 93 · Docente registra en su sección, sin ficha privada ni cierre implícito
+OK 94 · Cierre mensual disponible solo tras concesión específica
+OK 95 · Resumen mensual refleja estado cerrado y conserva la hoja para PDF
+OK 96 · Secretaría crea ficha propia pendiente de matrícula
+OK 97 · Emisor carece de acceso general a fichas, asistencia y cuentas
+OK 98 · Receptor solo ve versiones recibidas correspondientes a su ámbito
+OK 99 · Vacantes 2027 persisten sin modificar 2026
+OK 100 · Vacantes rechazan negativos, decimales y texto en el servidor
+OK 101 · Ambiente conserva ubicación, superficie y condición física separada del estado
+OK 102 · Días y franjas de 2027 persisten sin modificar el calendario 2026
+OK 103 · Franjas rechazan cruces y horas fuera del turno
+OK 104 · Una clase puede ocupar varias franjas y no invadir un recreo
+OK 105 · Resumen y hoja identifican el año real al cruzar diciembre
+OK 106 · Restauración demo deshabilitada también para Administración
+OK 107 · Bitácora restringida registra acciones sin contraseñas, tokens ni fichas
+OK 108 · Intentos de ingreso repetidos quedan limitados por cuenta e IP
+OK 109 · Franjas contiguas desordenadas conservan una clase larga existente
+OK 110 · Cambiar turno o calendario no deja clases sobre un hueco o recreo
+OK 111 · Continuidad lista la elegibilidad de la misma matrícula autorizada
+OK 112 · Continuidad no usa una matrícula activa de otro ámbito
+OK 113 · Ficha, estado y condición se calculan con matrículas autorizadas
+OK 114 · Ficha compartida y matrícula de origen ajena rechazan escrituras directas
+OK 115 · Secretaría cambia sección sin enviar año; servidor valida origen y destino
+OK 116 · Enero del año calendario siguiente se registra y cierra
+OK 117 · Cierre de enero protege matrícula, retiro, traslado, cambio y fecha especial desde diciembre
+OK 118 · Una matrícula de febrero posterior a enero cerrado sigue permitida
+OK 119 · Fechas del año con asistencia son inmutables y periodos/meses fuera de límites se rechazan
+OK 120 · Reporte supera la página máxima de API con 101 filas
+OK 121 · Filtros y paginación de bitácora incluyen la fila 101 sin repetir IDs
+OK 122 · Descargas reales PDF/XLSX/CSV autorizadas: enrollments
+OK 123 · Descargas reales PDF/XLSX/CSV autorizadas: payroll
+OK 124 · Descargas reales PDF/XLSX/CSV autorizadas: attendance
+OK 125 · Descargas reales PDF/XLSX/CSV autorizadas: grades
+OK 126 · Descargas reales PDF/XLSX/CSV autorizadas: rooms
+OK 127 · Descargas reales PDF/XLSX/CSV autorizadas: accounts
+OK 128 · Descargas reales PDF/XLSX/CSV autorizadas: audit
+OK 129 · Asistencia exporta 101 estudiantes completos más allá de la página visible
+OK 130 · Exportación completa y nómina V1 conservada después de generar V2
+OK 131 · Exportaciones rechazan ámbitos ajenos y recursos administrativos para Consulta
+OK 132 · Docente, Secretaría, Emisor y Receptor conservan restricciones en descargas; receptor exporta solo V1 recibida
+OK 133 · Descargas también rechazan una sesión cerrada
+
+133 comprobaciones correctas. Base aislada conservada: ie22627_test_20261204_191629_25fc
+INSTALACIÓN OK 1 · Dos migraciones crean instalación vacía sin cuentas ni ejemplos
+INSTALACIÓN OK 2 · Primer administrador creado por stdin con contraseña aleatoria
+INSTALACIÓN OK 3 · Repetir creación inicial se rechaza y conserva la cuenta existente
+INSTALACIÓN OK 4 · La cuenta inicial inicia una sesión real con CSRF
+INSTALACIÓN OK 5 · Cuenta MariaDB con solo SELECT/INSERT/UPDATE/DELETE inicia sesión y guarda Administración
+INSTALACIÓN OK 6 · Cuenta operativa carece de permisos para crear tablas
+INSTALACIÓN OK 7 · Producción configura cookies Secure/HttpOnly/SameSite y rechaza HTTP
+Base de instalación vacía conservada: ie22627_install_20261204_191706_6171ab

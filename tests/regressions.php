@@ -1,0 +1,32 @@
+<?php
+// The 2027 enrollment was created before transferring only the 2026 enrollment.
+$future=http('enrollments',['year'=>'test-2027','student_id'=>$s2['id']]);
+check($future['items'][0]['status']==='Activo','Trasladar matrícula 2026 conserva activa la matrícula 2027');
+$futureStudent=http('students',['id'=>$s2['id'],'year'=>'test-2027']);$pastStudent=http('students',['id'=>$s2['id'],'year'=>'y-2026']);
+check($futureStudent['status']==='Activo'&&$pastStudent['status']==='Trasladado','Ficha usa estado de matrícula del año consultado');
+$futureFilter=http('students',['year'=>'test-2027','status'=>'Activo','search'=>$s2['code']]);$pastFilter=http('students',['year'=>'y-2026','status'=>'Trasladado','search'=>$s2['code']]);
+check($futureFilter['total']===1&&$pastFilter['total']===1,'Filtros por año respetan el estado de su matrícula');
+$futureSheet=http('attendance',['year_id'=>'test-2027','section_id'=>'s-2a','month'=>3]);$futureRow=array_values(array_filter($futureSheet['students'],fn($r)=>$r['id']===$s2['id']))[0];
+check(!isset($futureRow['locked']['2027-03-01']),'Asistencia 2027 editable tras salida 2026');
+$s4=http('students',[],fixture('REENTRY'),'POST',201);
+$e4=http('enrollments',[],[...$payload,'student_id'=>$s4['id'],'grade_id'=>'g-4','section_id'=>'s-4a'],'POST',201);
+$q4=['year_id'=>'y-2026','section_id'=>'s-4a','month'=>3];
+$a4=http('attendance',[],[...$q4,'version'=>0,'changes'=>[['student_id'=>$s4['id'],'date'=>'2026-03-09','state'=>'A']]]);
+http('transfers',[],['student_id'=>$s4['id'],'enrollment_id'=>$e4['id'],'institution_id'=>'test-ie','type'=>'Salida','date'=>'2026-03-13','resolution'=>'REENTRY-OUT','documents'=>['DNI']],'POST',201);
+$e5=http('enrollments',[],[...$payload,'student_id'=>$s4['id'],'grade_id'=>'g-4','section_id'=>'s-4a','enrollment_date'=>'2026-03-17'],'POST',201);
+$a4=http('attendance',[],[...$q4,'version'=>$a4['month']['version'],'changes'=>[['student_id'=>$s4['id'],'date'=>'2026-03-17','state'=>'T']]]);
+$s4=http('students',['id'=>$s4['id'],'year'=>'y-2026']);$s4=http('students',['id'=>$s4['id']],[...$s4,'status'=>'Retirado','status_date'=>'2026-03-23','status_reason'=>'Retiro ficticio'],'PATCH');
+$a4=http('attendance',$q4);$r4=$a4['students'][0];
+check(count($a4['students'])===1&&!isset($r4['locked']['2026-03-09'])&&$r4['locked']['2026-03-13']==='TR'&&!isset($r4['locked']['2026-03-17'])&&$r4['locked']['2026-03-23']==='RE','Reingreso: una fila, editable 9/17, Trasladado 13, Retirado 23 de marzo');
+check($s4['last_name']==='Prueba REENTRY','Cambio de estado conserva los apellidos del estudiante');
+check(count($a4['records'])===2&&$a4['records'][0]['state']==='A','Reingreso conserva asistencias históricas válidas');
+$oldCondition=http('students',['year'=>'y-2026','condition'=>'Trasladado','search'=>$s4['code']]);$latestCondition=http('students',['year'=>'y-2026','condition'=>'Retirado','search'=>$s4['code']]);
+check($oldCondition['total']===0&&$latestCondition['total']===1,'Filtros de condición usan el último intervalo del año después del reingreso');
+$intervals=rows($db,'SELECT e.*,s.code,CONCAT(s.last_name,\' \',s.first_name) student_name FROM enrollments e JOIN students s ON s.id=e.student_id WHERE e.student_id=?',[$s4['id']]);
+foreach($intervals as &$interval){$interval['changes']=[];$interval['history']=rows($db,'SELECT * FROM enrollment_status_history WHERE enrollment_id=? ORDER BY effective_date,created_at,id',[$interval['id']]);}unset($interval);
+check(attendanceStudents($intervals,$a4['days'],'s-4a')===attendanceStudents(array_reverse($intervals),$a4['days'],'s-4a'),'Combinar intervalos produce el mismo resultado con orden inverso');
+$closedDate=http('special-dates',['year_id'=>'y-2026']);$closedDate=array_values(array_filter($closedDate,fn($d)=>$d['date']==='2026-03-10'))[0];
+foreach([['description'=>'Cambiar motivo'],['status'=>'Retirado'],['date'=>'2026-05-18'],['teaching'=>1]] as $change)http('special-dates',['id'=>$closedDate['id']],[...$closedDate,...$change],'PATCH',409);
+check(one($db,'SELECT reason FROM non_teaching_days WHERE year_id=? AND date=?',['y-2026','2026-03-10'])['reason']===$closedDate['description'],'Mes cerrado rechaza editar, retirar, mover o cambiar condición de fecha especial');
+$specialWithAttendance=['year_id'=>'y-2026','date'=>'2026-03-09','description'=>'Conflicto QA','type'=>'Actividad','teaching'=>0,'status'=>'Activo'];http('special-dates',[],$specialWithAttendance,'POST',409);check(true,'Fecha con asistencia registrada rechaza cambio de calendario');
+login('receptor.demo','ReceptorSantaAna!');$received=http('payroll-inbox',['id'=>$still['id']]);check($received['version']===1&&$received['students']===$still['students'],'Versión 1 enviada sigue recibida después de generar versión 2');login();
