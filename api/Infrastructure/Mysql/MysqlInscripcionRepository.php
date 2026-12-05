@@ -25,4 +25,15 @@ final class MysqlInscripcionRepository implements InscripcionRepository
     {
         run($this->db, 'DELETE FROM course_registrations WHERE enrollment_id=?', [$matriculaId]);
     }
+
+    public function archivarYRetirar(string $matriculaId, string $motivo, ?string $actorId): int
+    {
+        $n = (int)one($this->db, 'SELECT COUNT(*) n FROM course_registrations WHERE enrollment_id=?', [$matriculaId])['n'];
+        if ($n === 0) {
+            return 0;
+        }
+        run($this->db, 'INSERT INTO course_registration_history(enrollment_id,course_id,course_name,section_id,registered_by,registered_at,removed_by,reason) SELECT r.enrollment_id,r.course_id,c.course_name,c.section_id,r.registered_by,r.registered_at,?,? FROM course_registrations r JOIN courses c ON c.id=r.course_id WHERE r.enrollment_id=?', [$actorId, mb_substr($motivo, 0, 300), $matriculaId]);
+        run($this->db, 'DELETE FROM course_registrations WHERE enrollment_id=?', [$matriculaId]);
+        return $n;
+    }
 }

@@ -21,12 +21,23 @@ function studentDetail(PDO $db,string $id,string $year=''): array {
 function listStudents(PDO $db,array $q): array {
     $where=[function_exists('studentScopeSql')?studentScopeSql($db,'s.id'):'1=1']; $args=[];
     if(!empty($q['search'])){ $where[]='(s.first_name LIKE ? OR s.last_name LIKE ? OR CONCAT(s.last_name,\' \',s.first_name) LIKE ? OR s.document_number LIKE ? OR s.code LIKE ?)'; for($i=0;$i<5;$i++)$args[]='%'.$q['search'].'%'; }
-    $statusExpr="COALESCE((SELECT es.status FROM enrollments es WHERE es.student_id=s.id AND ".(function_exists('scopeSql')?scopeSql($db,'es.year_id','es.section_id'):'1=1').(!empty($q['year'])?' AND es.year_id='.$db->quote($q['year']):'')." ORDER BY es.enrollment_date DESC,es.id DESC LIMIT 1),CASE WHEN EXISTS(SELECT 1 FROM enrollments any_e WHERE any_e.student_id=s.id) THEN 'Sin matrícula' ELSE s.status END)";
+    // Una ficha sin matrícula (en el año consultado o en ningún año) se muestra como «Sin matrícula».
+    $statusExpr="COALESCE((SELECT es.status FROM enrollments es WHERE es.student_id=s.id AND ".(function_exists('scopeSql')?scopeSql($db,'es.year_id','es.section_id'):'1=1').(!empty($q['year'])?' AND es.year_id='.$db->quote($q['year']):'')." ORDER BY es.enrollment_date DESC,es.id DESC LIMIT 1),'Sin matrícula')";
     if(!empty($q['status'])){ $where[]=$statusExpr.'=?';$args[]=$q['status']; }
     $ew=['e.student_id=s.id','e.id=(SELECT latest.id FROM enrollments latest WHERE latest.student_id=s.id AND latest.year_id=e.year_id AND '.(function_exists('scopeSql')?scopeSql($db,'latest.year_id','latest.section_id'):'1=1').' ORDER BY latest.enrollment_date DESC,latest.id DESC LIMIT 1)']; $ea=[];
     foreach(['year'=>'year_id','grade'=>'grade_id','section'=>'section_id'] as $key=>$column)if(!empty($q[$key])){$ew[]="e.{$column}=?";$ea[]=$q[$key];}
-    if(!empty($q['condition'])&&$q['condition']!=='Sin matrícula'){$ew[]='e.status=?';$ea[]=$q['condition'];}
-    if(count($ew)>2||!empty($q['condition'])){ $where[]=($q['condition']??'')==='Sin matrícula'?'NOT EXISTS (SELECT 1 FROM enrollments e WHERE '.implode(' AND ',$ew).')':'EXISTS (SELECT 1 FROM enrollments e WHERE '.implode(' AND ',$ew).')';array_push($args,...$ea); }
+    $condition=(string)($q['condition']??'');
+    if($condition!==''&&$condition!=='Sin matrícula'){$ew[]='e.status=?';$ea[]=$condition;}
+    $placement=!empty($q['grade'])||!empty($q['section']);
+    if($condition==='Sin matrícula'){ $where[]='NOT EXISTS (SELECT 1 FROM enrollments e WHERE '.implode(' AND ',$ew).')';array_push($args,...$ea); }
+    elseif($condition!==''||$placement){ $where[]='EXISTS (SELECT 1 FROM enrollments e WHERE '.implode(' AND ',$ew).')';array_push($args,...$ea); }
+    elseif(!empty($q['year'])&&empty($q['search'])){
+        // Solo el año: matriculados en ese año más las fichas nuevas que aún no tienen ninguna matrícula,
+        // para que una ficha recién guardada no desaparezca del listado predeterminado.
+        $where[]='(EXISTS (SELECT 1 FROM enrollments e WHERE '.implode(' AND ',$ew).') OR NOT EXISTS (SELECT 1 FROM enrollments none_e WHERE none_e.student_id=s.id))';array_push($args,...$ea);
+    }
+    // Con texto de búsqueda y sin grado, sección ni condición, se busca en todas las fichas del ámbito;
+    // el estado se informa respecto del año consultado.
     return page($db,'FROM students s WHERE '.implode(' AND ',$where),((function_exists('currentActor')&&(currentActor($db)['role']??'')==='consulta')?'s.id,s.code,s.first_name,s.last_name,':'s.*,').$statusExpr.' AS status',$args,'s.last_name,s.first_name,s.id',$q);
 }
 // Compatibilidad: la lógica vive en el caso de uso GuardarEstudiante (arquitectura hexagonal).

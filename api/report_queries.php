@@ -17,10 +17,19 @@ function roomList(PDO $db,array $q): array {
 }
 function accountList(PDO $db,array $q): array {
     $w=['1=1'];$a=[];
-    if(!empty($q['role'])){$w[]='role=?';$a[]=choice(required($q,'role'),array_keys(ROLE_PERMISSIONS));}
-    if(isset($q['active'])&&$q['active']!==''){$w[]='active=?';$a[]=(int)choice((string)$q['active'],['0','1']);}
-    if(!empty($q['search'])){$w[]='(username LIKE ? OR display_name LIKE ?)';$a[]='%'.$q['search'].'%';$a[]='%'.$q['search'].'%';}
-    return array_map(fn($u)=>safeUser($db,$u),rows($db,'SELECT id,username,display_name,role,active,auth_version FROM local_users WHERE '.implode(' AND ',$w).' ORDER BY display_name,id',$a));
+    if(!empty($q['role'])){$w[]='u.role=?';$a[]=choice(required($q,'role'),array_keys(ROLE_PERMISSIONS));}
+    if(isset($q['active'])&&$q['active']!==''){$w[]='u.active=?';$a[]=(int)choice((string)$q['active'],['0','1']);}
+    if (($search = trim((string)($q['search'] ?? ''))) !== '') {
+        $w[] = "(u.username LIKE ? OR u.display_name LIKE ? OR s.code LIKE ? OR CONCAT(s.last_name,' ',s.first_name) LIKE ? OR CONCAT(s.first_name,' ',s.last_name) LIKE ?)";
+        $a = [...$a, ...array_fill(0, 5, "%$search%")];
+    }
+    $users = rows($db, "SELECT u.id,u.username,u.display_name,u.role,u.active,u.auth_version,
+        CONCAT(s.last_name,' ',s.first_name,' · ',s.code) student_label
+        FROM local_users u
+        LEFT JOIN student_accounts sa ON sa.user_id=u.id AND u.role='estudiante'
+        LEFT JOIN students s ON s.id=sa.student_id
+        WHERE ".implode(' AND ', $w).' ORDER BY u.display_name,u.id', $a);
+    return array_map(fn($u) => safeUser($db, $u), $users);
 }
 function reportAllPages(callable $list,array $q): array {
     $items=[];for($p=1;;$p++){$r=$list([...$q,'page'=>$p,'size'=>100]);array_push($items,...$r['items']);if(count($items)>=$r['total']||!$r['items'])return $items;}
@@ -37,8 +46,8 @@ function schoolReport(PDO $db,array $q): array {
         $enrollment=$kind==='my-schedule'?\IE22627\Http\MatriculaEnLineaController::matriculaDelPortal($db,$q):required($q,'enrollment_id',64);
         $r=[...$r,...enrollmentScheduleReport($db,$enrollment)];
     }elseif($kind==='payments'){
-        $r['title']='Pagos de matrícula';$r['headers']=['Estudiante','Código','Grado','Sección','Matrícula','Método','Operación','Importe (S/)','Estado','Confirmado'];
-        foreach(reportAllPages(fn($f)=>paymentList($db,$f),$q) as $p)$r['rows'][]=[$p['student_name'],$p['student_code'],$p['grade_name'],$p['section_name'],$p['enrollment_number'],$p['method']??'',$p['operation_code']??'',$p['amount']===null?'':(float)$p['amount'],$p['status'],$p['confirmed_at']??''];
+        $r['title']='Pagos de matrícula';$r['headers']=['Estudiante','Código','Grado','Sección','Matrícula','Referencia','Método','Operación','Importe (S/)','Pagador declarado','Relación','Reportado por','Estado','Verificación','Pagador verificado','Confirmado'];
+        foreach(reportAllPages(fn($f)=>paymentList($db,$f),$q) as $p)$r['rows'][]=[$p['student_name'],$p['student_code'],$p['grade_name'],$p['section_name'],$p['enrollment_number'],$p['reference']??'',$p['method']??'',$p['operation_code']??'',$p['amount']===null?'':(float)$p['amount'],$p['payer_name']??'',$p['payer_relationship']??'',$p['reported_channel']??'',$p['status'],$p['verification_method']??'',$p['verified_payer_name']??'',$p['confirmed_at']??''];
     }elseif($kind==='enrollments'){
         $r['title']='Estudiantes por sección';$r['headers']=['Código','Estudiante','Año','Grado','Sección','Matrícula','Estado'];
         foreach(reportAllPages(fn($f)=>listEnrollments($db,$f),$q) as $e)$r['rows'][]=[$e['code'],$e['student_name'],(int)$e['year_number'],$e['grade_name'],$e['section_name'],$e['number'],$e['status']];

@@ -384,3 +384,60 @@ INSERT INTO course_catalog(id,code,course_name,status,legacy_code)
 UPDATE courses c SET catalog_id=c.id WHERE catalog_id IS NULL AND EXISTS(SELECT 1 FROM course_catalog k WHERE k.id=c.id);
 -- El espejo courses.code refleja el catálogo: un código duplicado no adoptado queda solo en legacy_code.
 UPDATE courses c JOIN course_catalog k ON k.id=c.catalog_id SET c.code=k.code WHERE NOT (c.code <=> k.code);
+
+-- Correcciones 2026-12-05: pagador declarado y verificado, referencia única, confirmación automática
+-- por pasarela (idempotente) y coherencia sección–turno–cursos. Cambios aditivos e idempotentes.
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS reference VARCHAR(40) NULL;
+UPDATE payments p JOIN enrollments e ON e.id=p.enrollment_id JOIN school_years y ON y.id=e.year_id
+ SET p.reference=CONCAT('MAT-',y.year_number,'-',UPPER(LEFT(MD5(CONCAT(p.id,'|referencia')),8))) WHERE p.reference IS NULL;
+ALTER TABLE payments ADD UNIQUE INDEX IF NOT EXISTS uq_payment_reference(reference);
+-- Pagador DECLARADO por quien reporta la operación (puede no ser el apoderado de la ficha).
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS payer_name VARCHAR(160) NULL;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS payer_relationship VARCHAR(40) NULL;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS payer_guardian_id VARCHAR(64) NULL;
+ALTER TABLE payments ADD CONSTRAINT fk_payment_payer_guardian FOREIGN KEY IF NOT EXISTS (payer_guardian_id) REFERENCES guardians(id) ON DELETE SET NULL;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS reported_channel ENUM('Secretaria','Portal','Pasarela') NULL;
+UPDATE payments p LEFT JOIN local_users u ON u.id=p.registered_by
+ SET p.reported_channel=CASE WHEN u.role='estudiante' THEN 'Portal' ELSE 'Secretaria' END
+ WHERE p.reported_channel IS NULL AND p.operation_code IS NOT NULL;
+-- Datos VERIFICADOS por el personal (manual) o informados por la pasarela.
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS verification_method ENUM('Manual','Pasarela') NULL;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS verified_payer_name VARCHAR(160) NULL;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS verified_amount DECIMAL(10,2) NULL;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS verification_note VARCHAR(300) NULL;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS provider VARCHAR(40) NULL;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS provider_payment_id VARCHAR(80) NULL;
+-- Las confirmaciones anteriores fueron manuales; no se inventa el pagador verificado.
+UPDATE payments SET verification_method='Manual' WHERE status='CONFIRMADO' AND verification_method IS NULL;
+CREATE TABLE IF NOT EXISTS payment_notifications (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, provider VARCHAR(40) NOT NULL, event_id VARCHAR(120) NOT NULL,
+ payload_sha256 CHAR(64) NOT NULL, reference VARCHAR(40) NULL, payment_id VARCHAR(64) NULL,
+ amount DECIMAL(10,2) NULL, currency CHAR(3) NULL, outcome VARCHAR(30) NOT NULL, detail VARCHAR(300) NOT NULL DEFAULT '',
+ times_received INT NOT NULL DEFAULT 1, received_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, last_received_at TIMESTAMP NULL,
+ UNIQUE KEY uq_notification_event(provider,event_id), INDEX ix_notification_payment(payment_id,id),
+ FOREIGN KEY(payment_id) REFERENCES payments(id)
+) ENGINE=InnoDB;
+-- Historial de inscripciones retiradas (cambio de sección o de turno); no se borra la trazabilidad.
+CREATE TABLE IF NOT EXISTS course_registration_history (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, enrollment_id VARCHAR(64) NOT NULL, course_id VARCHAR(64) NOT NULL,
+ course_name VARCHAR(140) NOT NULL, section_id VARCHAR(64) NULL, registered_by VARCHAR(64) NULL, registered_at TIMESTAMP NULL,
+ removed_by VARCHAR(64) NULL, removed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, reason VARCHAR(300) NOT NULL,
+ FOREIGN KEY(enrollment_id) REFERENCES enrollments(id), INDEX ix_registration_history(enrollment_id,id)
+) ENGINE=InnoDB;
+-- Regularización de matrículas que quedaron con cursos o turno de una sección anterior.
+INSERT INTO course_registration_history(enrollment_id,course_id,course_name,section_id,registered_by,registered_at,reason)
+ SELECT r.enrollment_id,r.course_id,c.course_name,c.section_id,r.registered_by,r.registered_at,'Regularización: curso de una sección anterior'
+ FROM course_registrations r JOIN enrollments e ON e.id=r.enrollment_id JOIN courses c ON c.id=r.course_id WHERE c.section_id<>e.section_id;
+DELETE r FROM course_registrations r JOIN enrollments e ON e.id=r.enrollment_id JOIN courses c ON c.id=r.course_id WHERE c.section_id<>e.section_id;
+UPDATE enrollment_shift_choices ch JOIN enrollments e ON e.id=ch.enrollment_id
+ JOIN section_shifts ss ON ss.section_id=e.section_id AND ss.year_id=e.year_id
+ SET ch.section_id=e.section_id,ch.shift_id=ss.shift_id
+ WHERE ch.section_id<>e.section_id AND EXISTS(SELECT 1 FROM section_changes sc WHERE sc.enrollment_id=e.id AND sc.origin='Manual' AND sc.new_section_id=e.section_id);
+DELETE ch FROM enrollment_shift_choices ch JOIN enrollments e ON e.id=ch.enrollment_id WHERE ch.section_id<>e.section_id;
+
+-- Estado FALLIDO del pago (2026-12-05): el personal marca como fallida una operación que no se pudo
+-- verificar (con motivo). La matrícula sigue vigente; turno y cursos exigen el pago CONFIRMADO.
+ALTER TABLE payments MODIFY status ENUM('PENDIENTE','CONFIRMADO','FALLIDO') NOT NULL DEFAULT 'PENDIENTE';
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS failure_reason VARCHAR(300) NULL;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS failed_by VARCHAR(64) NULL;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS failed_at DATETIME NULL;

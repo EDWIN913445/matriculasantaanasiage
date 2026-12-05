@@ -46,7 +46,7 @@ try {
             case 'payment-settings': jsonResponse(\IE22627\Http\PagosController::configuracion($db,required($_GET,'year_id',64)));
             case 'enrollment-online': jsonResponse(\IE22627\Http\MatriculaEnLineaController::consultar($db,required($_GET,'enrollment_id',64)));
             case 'schedule-links': jsonResponse(scheduleLinkReport($db,required($_GET,'year_id',64)));
-            case 'portal': jsonResponse(\IE22627\Http\MatriculaEnLineaController::portal($db));
+            case 'portal': $portal=\IE22627\Http\MatriculaEnLineaController::portal($db);jsonResponse([...$portal,'context'=>enrollmentPortalContext($db,$portal)]);
             case 'continuity': jsonResponse(continuityCandidates($db,$_GET));
             case 'attendance': jsonResponse(attendanceSheet($db,$_GET));
             case 'summary':

@@ -458,6 +458,9 @@ final class PagosMemoria implements PagoRepository
 {
     public array $pagos = [];
     public array $eventos = [];
+    public array $notificaciones = [];
+    /** @var array<string,list<array>> apoderados por matrícula */
+    public array $apoderados = [];
     private int $secuencia = 0;
 
     /** @param array<string,array> $configuraciones clave año */
@@ -478,22 +481,34 @@ final class PagosMemoria implements PagoRepository
     public function crearPendiente(string $matriculaId, ?string $actorId): array
     {
         $id = 'pay-mem-' . (++$this->secuencia);
-        return $this->pagos[$id] = ['id' => $id, 'enrollment_id' => $matriculaId, 'status' => 'PENDIENTE', 'method' => null, 'operation_code' => null, 'amount' => null, 'confirmed_by' => null];
+        return $this->pagos[$id] = ['id' => $id, 'enrollment_id' => $matriculaId, 'reference' => \IE22627\Domain\Pago\ReglasPago::referencia('2027', sprintf('%08X', $this->secuencia)), 'status' => 'PENDIENTE', 'method' => null, 'operation_code' => null, 'amount' => null, 'confirmed_by' => null];
     }
 
-    public function registrarOperacion(string $pagoId, string $metodo, string $codigo, string $importe, ?string $actorId): void
+    public function apoderadosDeMatricula(string $matriculaId): array { return $this->apoderados[$matriculaId] ?? []; }
+
+    public function registrarOperacion(string $pagoId, string $metodo, string $codigo, string $importe, ?string $actorId, array $pagador, string $canal): void
     {
-        $this->pagos[$pagoId] = [...$this->pagos[$pagoId], 'method' => $metodo, 'operation_code' => $codigo, 'amount' => $importe, 'registered_by' => $actorId];
+        $this->pagos[$pagoId] = [...$this->pagos[$pagoId], ...$pagador, 'method' => $metodo, 'operation_code' => $codigo, 'amount' => $importe, 'registered_by' => $actorId, 'reported_channel' => $canal, 'status' => 'PENDIENTE', 'failure_reason' => null, 'failed_by' => null];
     }
 
-    public function confirmar(string $pagoId, string $actorId): void
+    public function confirmar(string $pagoId, string $actorId, array $verificacion): void
     {
-        $this->pagos[$pagoId] = [...$this->pagos[$pagoId], 'status' => 'CONFIRMADO', 'confirmed_by' => $actorId];
+        $this->pagos[$pagoId] = [...$this->pagos[$pagoId], ...$verificacion, 'status' => 'CONFIRMADO', 'confirmed_by' => $actorId, 'verification_method' => 'Manual', 'failure_reason' => null, 'failed_by' => null];
     }
 
     public function anularConfirmacion(string $pagoId): void
     {
-        $this->pagos[$pagoId] = [...$this->pagos[$pagoId], 'status' => 'PENDIENTE', 'confirmed_by' => null];
+        $this->pagos[$pagoId] = [...$this->pagos[$pagoId], 'status' => 'PENDIENTE', 'confirmed_by' => null, 'verification_method' => null, 'verified_payer_name' => null, 'verified_amount' => null];
+    }
+
+    public function marcarFallido(string $pagoId, string $actorId, string $motivo): void
+    {
+        $this->pagos[$pagoId] = [...$this->pagos[$pagoId], 'status' => 'FALLIDO', 'failure_reason' => $motivo, 'failed_by' => $actorId, 'confirmed_by' => null, 'verification_method' => null, 'verified_payer_name' => null, 'verified_amount' => null];
+    }
+
+    public function reabrir(string $pagoId): void
+    {
+        $this->pagos[$pagoId] = [...$this->pagos[$pagoId], 'status' => 'PENDIENTE', 'failure_reason' => null, 'failed_by' => null];
     }
 
     public function codigoUsado(string $codigo, string $excluirPagoId): bool
@@ -506,14 +521,48 @@ final class PagosMemoria implements PagoRepository
         return false;
     }
 
-    public function registrarEvento(string $pagoId, string $accion, ?string $actorId, string $detalle): void
+    public function registrarEvento(string $pagoId, string $accion, ?string $actorId, string $detalle, string $resultado = 'EXITO'): void
     {
-        $this->eventos[] = compact('pagoId', 'accion', 'actorId', 'detalle');
+        $this->eventos[] = compact('pagoId', 'accion', 'actorId', 'detalle', 'resultado');
     }
 
     public function configuracion(string $anioId): ?array { return $this->configuraciones[$anioId] ?? null; }
     public function guardarConfiguracion(string $anioId, array $config, string $actorId): void { $this->configuraciones[$anioId] = [...$config, 'year_id' => $anioId]; }
     public function detalle(string $pagoId): array { return $this->pagos[$pagoId]; }
+
+    public function bloquearPorReferencia(string $referencia): ?array
+    {
+        foreach ($this->pagos as $p) {
+            if (($p['reference'] ?? null) === $referencia) {
+                return $p;
+            }
+        }
+        return null;
+    }
+
+    public function registrarNotificacion(string $proveedor, array $n, string $hashCuerpo): ?int
+    {
+        foreach ($this->notificaciones as $id => $existente) {
+            if ($existente['provider'] === $proveedor && $existente['event_id'] === $n['event_id']) {
+                $this->notificaciones[$id]['times_received']++;
+                return null;
+            }
+        }
+        $id = count($this->notificaciones) + 1;
+        $this->notificaciones[$id] = ['provider' => $proveedor, 'event_id' => $n['event_id'], 'times_received' => 1, 'outcome' => 'RECIBIDO', 'payment_id' => null];
+        return $id;
+    }
+
+    public function cerrarNotificacion(int $id, string $resultado, string $detalle, ?string $pagoId): void
+    {
+        $this->notificaciones[$id] = [...$this->notificaciones[$id], 'outcome' => $resultado, 'detail' => $detalle, 'payment_id' => $pagoId];
+    }
+
+    public function confirmarPorPasarela(string $pagoId, string $proveedor, array $n): void
+    {
+        $p = $this->pagos[$pagoId];
+        $this->pagos[$pagoId] = [...$p, 'status' => 'CONFIRMADO', 'confirmed_by' => null, 'verification_method' => 'Pasarela', 'failure_reason' => null, 'failed_by' => null, 'verified_payer_name' => $n['payer_name'], 'verified_amount' => $n['amount'], 'provider' => $proveedor, 'amount' => $p['amount'] ?? $n['amount'], 'method' => $p['method'] ?? $n['method'], 'operation_code' => $p['operation_code'] ?? $n['operation_code']];
+    }
 }
 
 final class TurnosMemoria implements TurnoRepository
@@ -587,6 +636,7 @@ final class TurnosMemoria implements TurnoRepository
     }
 
     public function eliminarCambio(string $cambioId): void { unset($this->cambios[$cambioId]); }
+    public function eliminarEleccion(string $matriculaId): void { unset($this->elecciones[$matriculaId]); }
 }
 
 final class OfertasMemoria implements OfertaRepository
@@ -602,6 +652,16 @@ final class InscripcionesMemoria implements InscripcionRepository
     public function inscritasDeMatricula(string $matriculaId): array { return $this->inscripciones[$matriculaId] ?? []; }
     public function reemplazarInscripciones(string $matriculaId, array $cursoIds, ?string $actorId): void { $this->inscripciones[$matriculaId] = $cursoIds; }
     public function borrarDeMatricula(string $matriculaId): void { unset($this->inscripciones[$matriculaId]); }
+    public array $historial = [];
+    public function archivarYRetirar(string $matriculaId, string $motivo, ?string $actorId): int
+    {
+        $n = count($this->inscripciones[$matriculaId] ?? []);
+        foreach ($this->inscripciones[$matriculaId] ?? [] as $curso) {
+            $this->historial[] = ['enrollment_id' => $matriculaId, 'course_id' => $curso, 'reason' => $motivo, 'removed_by' => $actorId];
+        }
+        unset($this->inscripciones[$matriculaId]);
+        return $n;
+    }
 }
 
 final class CuentasMemoria implements CuentaEstudianteRepository

@@ -23,6 +23,17 @@ final class ReglasTurno
         }
     }
 
+    // Después de un cambio manual solo se confirma el turno de la sección vigente.
+    public static function exigirTurnoDeSeccionVigente(?array $turnoSeccion, string $turnoId): void
+    {
+        if (!$turnoSeccion) {
+            throw ReglaNegocioError::conflicto('La sección actual no tiene turno asignado. Administración debe asignarlo antes de inscribir cursos.');
+        }
+        if ($turnoSeccion['id'] !== $turnoId) {
+            throw ReglaNegocioError::conflicto('Después de un cambio de sección registrado por Secretaría solo se confirma el turno de la sección actual. Para otro turno registre un nuevo cambio de sección.');
+        }
+    }
+
     // Elige la sección destino: la actual si ya tiene el turno; luego la sección provisional de la
     // matrícula si pertenece al turno y tiene vacante; si no, la primera con vacante por nombre.
     // $candidatas: secciones del grado con el turno, con 'id', 'section_name', 'available', estados.

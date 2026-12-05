@@ -15,23 +15,23 @@ Actualizado: 2026-12-05. Las fases 2 a 8 y las correcciones de la auditoría est
 | 8 | Informe de pruebas, carga con 20 usuarios, respaldo y restauración, matriz | [CAMBIOS-FASE-8](docs/CAMBIOS-FASE-8.md), [MATRIZ](docs/MATRIZ-TRAZABILIDAD.md) |
 | Auditoría | Corrección de H01–H10 del informe del 2026-12-04 y del aviso de guardado de «Matrícula en línea» | [CAMBIOS-CORRECCIONES-AUDITORIA](docs/CAMBIOS-CORRECCIONES-AUDITORIA.md) |
 
-## Última verificación (2026-12-04; actualizada el 2026-12-05 en las filas indicadas)
+## Última verificación (2026-12-05, después de las correcciones de [CAMBIOS-CORRECCIONES-2026-12-05](docs/CAMBIOS-CORRECCIONES-2026-12-05.md))
 
 | Comprobación | Resultado |
 | --- | --- |
 | `npm run lint` / `npx tsc -b` / `npm run build` | Código de salida 0 |
-| Unitarias | 148 correctas |
-| Integración | 174 correctas |
+| Unitarias | 171 correctas |
+| Integración | 208 correctas |
 | Instalación | 7 correctas |
 | Regresiones de la auditoría | 71 correctas, 0 hallazgos pendientes (2026-12-05) |
-| Actualización desde la entrega original | 26 correctas: dos migraciones con datos, cuentas, permisos y ámbitos |
-| Interfaz | 41 de 41 + 20 de pagos y portal (2026-12-05) |
+| Actualización desde la entrega original | 28 correctas: dos migraciones con datos, cuentas, permisos y ámbitos |
+| Interfaz | 41 de 41 + 26 de 26 de pagos, QR, portal y ficha nueva (2026-12-05) |
 | Carga (20 usuarios, 5 min) | 4 354 solicitudes, 0 errores, p95 232 ms, 100 % < 3 s (2026-12-05) |
 | Respaldo y restauración | 52 tablas y 31 190 filas idénticas (2026-12-05) |
 
-La evidencia está en la carpeta `evidencia/` de la entrega: `final-*.txt` y `fase8-*`.
+La evidencia está en la carpeta `evidencia/` de la entrega: `correcciones-20261205-*.txt` (última ejecución, PHP 8.2.12 y MariaDB 10.4 aislado), `final-*.txt` y `fase8-*`. Carga y respaldo no se repitieron en esta corrección.
 
-La entrega consolidada conserva los registros de las 426 comprobaciones en `evidencia/correcciones-npm-test.txt`. En esta preparación se volvieron a ejecutar ESLint y la compilación con TypeScript. También se reabrieron con éxito los PDF, XLSX y CSV de las pruebas guardadas. La suite PHP queda respaldada por su registro previo. El XAMPP disponible en este equipo incluye PHP 8.0 y el código requiere al menos PHP 8.1.
+Pendientes de la institución (importe 2026, titularidad del QR, proveedor de pagos, PDF del LRPD): ver [DECISIONES-Y-PENDIENTES](docs/DECISIONES-Y-PENDIENTES.md).
 
 ## Cómo continuar
 

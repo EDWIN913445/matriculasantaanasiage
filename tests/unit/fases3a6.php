@@ -60,8 +60,8 @@ function matriculas(string $seccion = 's1'): MatriculasMemoria
 function pagoConfirmado(PagosMemoria $p, string $m = 'enr1'): void
 {
     $pago = $p->crearPendiente($m, 'u1');
-    $p->registrarOperacion($pago['id'], 'Yape', 'OP-'.$m, '1.00', 'u1');
-    $p->confirmar($pago['id'], 'u1');
+    $p->registrarOperacion($pago['id'], 'Yape', 'OP-'.$m, '1.00', 'u1', ['payer_name' => 'Rosa Prueba', 'payer_relationship' => 'Madre', 'payer_guardian_id' => null], 'Secretaria');
+    $p->confirmar($pago['id'], 'u1', ['verified_payer_name' => 'Rosa Prueba', 'verified_amount' => '1.00', 'verification_note' => '']);
 }
 
 // ---------------------------------------------------------------- Reglas de pago (dominio)
@@ -83,29 +83,85 @@ $pagos = new PagosMemoria();
 $m = matriculas();
 $registrar = new RegistrarPago($pagos, $m, anios(), new AutorizacionMemoria('sec1'));
 $confirmar = new ConfirmarPago($pagos, $m, anios(), new AutorizacionMemoria('adm1'));
-$pago = ['enrollment_id' => 'enr1', 'method' => 'Yape', 'operation_code' => 'op-0001'];
+$pago = ['enrollment_id' => 'enr1', 'method' => 'Yape', 'operation_code' => 'op-0001', 'payer_relationship' => 'Otro familiar', 'payer_name' => 'Tío Ficticio Pérez'];
+$pagos->apoderados['enr1'] = [['id' => 'g-ficha', 'name' => 'Apoderada Ficticia', 'relationship' => 'Madre']];
+$verificado = ['reviewed_operation_code' => 'OP-0002', 'reviewed_method' => 'Plin', 'verified_payer_name' => 'Tío Ficticio Pérez', 'verified_amount' => '1.00'];
 rechaza(fn() => $registrar->ejecutar($pago), ReglaNegocioError::CONFLICTO, 'no configuró');
 $pagos->configuraciones['y1'] = CONFIG;
 rechaza(fn() => $registrar->ejecutar([...$pago, 'method' => 'Efectivo']), ReglaNegocioError::VALIDACION, '');
+rechaza(fn() => $registrar->ejecutar([...$pago, 'payer_relationship' => '']), ReglaNegocioError::VALIDACION, 'quién realizó el pago');
+rechaza(fn() => $registrar->ejecutar([...$pago, 'payer_name' => '<b>x</b>']), ReglaNegocioError::VALIDACION, 'quien pagó');
+rechaza(fn() => $registrar->ejecutar([...$pago, 'payer_relationship' => 'Apoderado de la ficha', 'payer_guardian_id' => 'g-ajeno']), ReglaNegocioError::VALIDACION, 'apoderado registrado');
 $r = $registrar->ejecutar($pago);
+ok($r['payer_name'] === 'Tío Ficticio Pérez' && $r['payer_relationship'] === 'Otro familiar' && $r['payer_guardian_id'] === null && $r['reported_channel'] === 'Secretaria', 'Pagos: el pagador declarado puede ser distinto del apoderado de la ficha');
 ok($r['status'] === 'PENDIENTE' && $r['operation_code'] === 'OP-0001' && $r['amount'] === '1.00' && $r['registered_by'] === 'sec1', 'Pagos: registro con importe configurado, código único y usuario');
 ok($pagos->eventos[0]['accion'] === 'REGISTRADO', 'Pagos: el registro queda en la bitácora del pago');
 $r = $registrar->ejecutar([...$pago, 'method' => 'Plin', 'operation_code' => 'OP-0002']);
+$rApoderado = $registrar->ejecutar([...$pago, 'method' => 'Plin', 'operation_code' => 'OP-0002', 'payer_relationship' => 'Apoderado de la ficha', 'payer_guardian_id' => 'g-ficha', 'payer_name' => 'ignorado']);
+ok($rApoderado['payer_name'] === 'Apoderada Ficticia' && $rApoderado['payer_guardian_id'] === 'g-ficha', 'Pagos: el apoderado de la ficha se vincula por id y su nombre sale de la ficha');
+$registrar->ejecutar([...$pago, 'method' => 'Plin', 'operation_code' => 'OP-0002']);
+array_splice($pagos->eventos, 2);
 ok($r['method'] === 'Plin' && $pagos->eventos[1]['accion'] === 'MODIFICADO' && str_contains($pagos->eventos[1]['detalle'], 'antes: Yape'), 'Pagos: la modificación guarda el valor anterior');
 rechaza(fn() => $registrar->ejecutar(['enrollment_id' => 'enr2', 'method' => 'Yape', 'operation_code' => 'OP-0002']), ReglaNegocioError::CONFLICTO, 'ya fue registrado');
-rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr2', 'action' => 'confirm'], 'adm1'), ReglaNegocioError::CONFLICTO, 'Registre primero');
-$r = $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'confirm'], 'adm1');
+rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr2', 'action' => 'confirm', ...$verificado], 'adm1'), ReglaNegocioError::CONFLICTO, 'Registre primero');
+rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'confirm', 'reviewed_operation_code' => 'OP-0002', 'reviewed_method' => 'Plin'], 'adm1'), ReglaNegocioError::VALIDACION, 'nombre del pagador');
+rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'confirm', ...$verificado, 'reviewed_operation_code' => 'OP-0001'], 'adm1'), ReglaNegocioError::CONFLICTO, 'Actualice el detalle');
+rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'confirm', ...$verificado, 'reviewed_method' => 'Yape'], 'adm1'), ReglaNegocioError::CONFLICTO, 'Actualice el detalle');
+rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'confirm', ...$verificado, 'verified_amount' => '0.50'], 'adm1'), ReglaNegocioError::CONFLICTO, 'no coincide');
+$r = $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'confirm', ...$verificado, 'verification_note' => 'Visto en la app'], 'adm1');
 ok($r['status'] === 'CONFIRMADO' && $r['confirmed_by'] === 'adm1', 'Pagos: confirmación manual con usuario confirmador');
-rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'confirm'], 'adm1'), ReglaNegocioError::CONFLICTO, 'ya está confirmado');
+ok($r['verification_method'] === 'Manual' && $r['verified_payer_name'] === 'Tío Ficticio Pérez' && $r['verified_amount'] === '1.00' && $r['payer_name'] === 'Tío Ficticio Pérez', 'Pagos: lo verificado se guarda aparte de lo declarado');
+rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'confirm', ...$verificado], 'adm1'), ReglaNegocioError::CONFLICTO, 'ya está confirmado');
 rechaza(fn() => $registrar->ejecutar([...$pago, 'operation_code' => 'OP-0003']), ReglaNegocioError::CONFLICTO, 'ya está confirmado');
 rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'annul'], 'adm1'), ReglaNegocioError::VALIDACION, '');
 rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr2', 'action' => 'annul', 'reason' => 'x'], 'adm1'), ReglaNegocioError::CONFLICTO, 'Solo se puede anular');
 $r = $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'annul', 'reason' => 'Operación no ubicada'], 'adm1');
-ok($r['status'] === 'PENDIENTE' && $r['confirmed_by'] === null && end($pagos->eventos)['accion'] === 'ANULADO', 'Pagos: la anulación con motivo vuelve a PENDIENTE y se audita');
+ok($r['status'] === 'PENDIENTE' && $r['confirmed_by'] === null && $r['verified_payer_name'] === null && end($pagos->eventos)['accion'] === 'ANULADO', 'Pagos: la anulación con motivo vuelve a PENDIENTE, borra la verificación y se audita');
+// ---------------------------------------------------------------- Pago fallido y vuelta a pendiente
+rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr2', 'action' => 'fail', 'reason' => 'Código no encontrado'], 'adm1'), ReglaNegocioError::CONFLICTO, 'déjelo pendiente');
+rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'fail', 'reason' => 'x'], 'adm1'), ReglaNegocioError::VALIDACION, 'motivo');
+rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'reopen', 'reason' => 'Revisión nueva'], 'adm1'), ReglaNegocioError::CONFLICTO, 'Solo un pago fallido');
+$r = $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'fail', 'reason' => 'Código no encontrado en Yape'], 'adm1');
+ok($r['status'] === 'FALLIDO' && $r['failure_reason'] === 'Código no encontrado en Yape' && $r['failed_by'] === 'adm1' && end($pagos->eventos)['accion'] === 'FALLIDO', 'Pagos: un pago pendiente con operación se marca FALLIDO con motivo y se audita');
+rechaza(fn() => ReglasPago::exigirConfirmado($r), ReglaNegocioError::CONFLICTO, 'no está confirmado');
+rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'fail', 'reason' => 'Otra vez'], 'adm1'), ReglaNegocioError::CONFLICTO, 'ya está marcado como fallido');
+rechaza(fn() => $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'confirm', ...$verificado], 'adm1'), ReglaNegocioError::CONFLICTO, 'marcado como fallido');
+$r = $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'reopen', 'reason' => 'El apoderado envió la constancia'], 'adm1');
+ok($r['status'] === 'PENDIENTE' && $r['failure_reason'] === null && $r['operation_code'] === 'OP-0002' && end($pagos->eventos)['accion'] === 'REABIERTO', 'Pagos: un pago fallido vuelve a PENDIENTE con motivo y conserva la operación');
+$confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'fail', 'reason' => 'Importe distinto'], 'adm1');
+$r = $registrar->ejecutar([...$pago, 'operation_code' => 'OP-0010']);
+ok($r['status'] === 'PENDIENTE' && $r['failure_reason'] === null && $r['operation_code'] === 'OP-0010' && str_contains(end($pagos->eventos)['detalle'], 'tras el pago fallido'), 'Pagos: una operación nueva sobre un pago fallido lo devuelve a PENDIENTE');
+$r = $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'confirm', ...$verificado, 'reviewed_operation_code' => 'OP-0010', 'reviewed_method' => 'Yape'], 'adm1');
+$r = $confirmar->ejecutar(['enrollment_id' => 'enr1', 'action' => 'fail', 'reason' => 'Yape revirtió la operación'], 'adm1');
+ok($r['status'] === 'FALLIDO' && $r['confirmed_by'] === null && $r['verified_payer_name'] === null, 'Pagos: un pago confirmado puede marcarse FALLIDO y pierde la confirmación');
 $m->filas['enr2']['status'] = 'Retirado';
 rechaza(fn() => $registrar->ejecutar(['enrollment_id' => 'enr2', 'method' => 'Yape', 'operation_code' => 'OP-0009']), ReglaNegocioError::CONFLICTO, '');
 rechaza(fn() => (new RegistrarPago($pagos, matriculas(), anios(['status_name' => 'Cerrado']), new AutorizacionMemoria()))->ejecutar($pago), ReglaNegocioError::CONFLICTO, '');
 rechaza(fn() => (new RegistrarPago($pagos, matriculas(), anios(), new AutorizacionMemoria('sec2', false, ['y1|s9'])))->ejecutar($pago), ReglaNegocioError::PROHIBIDO, 'No tiene acceso');
+
+// ---------------------------------------------------------------- Notificaciones de pasarela
+$pagosN = new PagosMemoria(['y1' => CONFIG]);
+$mN = matriculas();
+$mN->filas['enr1']['number'] = 'M-1';
+$mN->filas['enr2']['number'] = 'M-2';
+$pN = $pagosN->crearPendiente('enr1', null);
+$procesar = new \IE22627\Application\UseCases\ProcesarNotificacionPago($pagosN, $mN);
+$evento = ['event_id' => 'evt_0001', 'type' => 'payment.succeeded', 'reference' => $pN['reference'], 'amount' => '1.00', 'currency' => 'PEN', 'payer_name' => 'Pagador Pasarela', 'operation_code' => 'PSR-0001'];
+ok(preg_match('/^MAT-2027-[A-Z0-9]{8}$/', $pN['reference']) === 1, 'Pasarela: cada pago tiene una referencia única MAT-AAAA-XXXXXXXX');
+ok($procesar->ejecutar('prueba', [...$evento, 'event_id' => 'evt_0000', 'amount' => '0.90'], 'h0')['outcome'] === 'RECHAZADO_IMPORTE' && $pagosN->pagos[$pN['id']]['status'] === 'PENDIENTE', 'Pasarela: un importe distinto no confirma el pago');
+ok($procesar->ejecutar('prueba', [...$evento, 'event_id' => 'evt_000X', 'currency' => 'USD'], 'hx')['outcome'] === 'RECHAZADO_IMPORTE', 'Pasarela: otra moneda no confirma el pago');
+ok($procesar->ejecutar('prueba', [...$evento, 'event_id' => 'evt_000R', 'reference' => 'MAT-2027-ZZZZZZZZ'], 'hr')['outcome'] === 'SIN_REFERENCIA', 'Pasarela: una referencia desconocida se registra sin tocar pagos');
+$rN = $procesar->ejecutar('prueba', $evento, 'h1');
+$pagoN = $pagosN->pagos[$pN['id']];
+ok($rN['outcome'] === 'CONFIRMADO' && $pagoN['status'] === 'CONFIRMADO' && $pagoN['verification_method'] === 'Pasarela' && $pagoN['confirmed_by'] === null && $pagoN['verified_payer_name'] === 'Pagador Pasarela', 'Pasarela: la notificación válida confirma con verificación por pasarela');
+$eventosAntes = count($pagosN->eventos);
+ok($procesar->ejecutar('prueba', $evento, 'h1')['outcome'] === 'DUPLICADO' && count($pagosN->eventos) === $eventosAntes && $pagosN->notificaciones[4]['times_received'] === 2, 'Pasarela: una notificación repetida no duplica el pago ni la bitácora');
+ok($procesar->ejecutar('prueba', [...$evento, 'event_id' => 'evt_0002'], 'h2')['outcome'] === 'YA_CONFIRMADO', 'Pasarela: otro evento sobre un pago confirmado no lo modifica');
+$mN->filas['enr2']['status'] = 'Retirado';
+$pN2 = $pagosN->crearPendiente('enr2', null);
+ok($procesar->ejecutar('prueba', [...$evento, 'event_id' => 'evt_0003', 'reference' => $pN2['reference']], 'h3')['outcome'] === 'RECHAZADO_MATRICULA', 'Pasarela: no confirma pagos de una matrícula inactiva');
+ok($procesar->ejecutar('prueba', [...$evento, 'event_id' => 'evt_0004', 'type' => 'payment.failed'], 'h4')['outcome'] === 'IGNORADO', 'Pasarela: los eventos que no acreditan pago se ignoran');
+rechaza(fn() => $procesar->ejecutar('prueba', [...$evento, 'event_id' => '<x>'], 'h5'), ReglaNegocioError::VALIDACION, 'identificador de evento');
 
 // ---------------------------------------------------------------- Elección de turno
 ok(ReglasTurno::seccionDestino([['id' => 's2', 'section_name' => 'B', 'available' => 0, 'section_status' => 'Activo', 'grade_status' => 'Activo'], ['id' => 's1', 'section_name' => 'A', 'available' => 0, 'section_status' => 'Activo', 'grade_status' => 'Activo']], 's1')['id'] === 's1', 'Turno: conserva la sección actual si ya tiene el turno');
@@ -153,7 +209,13 @@ rechaza(fn() => $caso->ejecutar(['enrollment_id' => 'enr1', 'shift_id' => 'tt'])
 [$caso, $m, $pagos, $turnos] = $escTurno();
 pagoConfirmado($pagos);
 $turnos->cambios['chg-manual'] = ['id' => 'chg-manual', 'enrollment_id' => 'enr1', 'origin' => 'Manual'];
-rechaza(fn() => $caso->ejecutar(['enrollment_id' => 'enr1', 'shift_id' => 'tt']), ReglaNegocioError::CONFLICTO, 'cambios de sección registrados');
+rechaza(fn() => $caso->ejecutar(['enrollment_id' => 'enr1', 'shift_id' => 'tt']), ReglaNegocioError::CONFLICTO, 'solo se confirma el turno de la sección actual');
+$portalTurno = new ElegirTurno($m, anios(), $pagos, $turnos, new AsistenciaMemoria(), new InscripcionesMemoria(), new AutorizacionMemoria(), fn() => '2027-03-05', true);
+rechaza(fn() => $portalTurno->ejecutar(['enrollment_id' => 'enr1', 'shift_id' => 'tm']), ReglaNegocioError::CONFLICTO, 'cambios de sección registrados');
+// Secretaría confirma el turno de la sección vigente tras un cambio manual, incluso con clases iniciadas.
+$staffTarde = new ElegirTurno($m, anios(), $pagos, $turnos, new AsistenciaMemoria(), new InscripcionesMemoria(), new AutorizacionMemoria('sec1'), fn() => '2027-04-20');
+$r = $staffTarde->ejecutar(['enrollment_id' => 'enr1', 'shift_id' => 'tm']);
+ok(!$r['changed'] && $m->filas['enr1']['section_id'] === 's1' && $turnos->eleccionConfirmada('enr1', 's1', 'tm'), 'Turno: tras un cambio manual el personal confirma el turno vigente sin reubicar');
 [$caso, $m, $pagos, , , $asis] = $escTurno();
 pagoConfirmado($pagos);
 $asis->asistencias[] = ['student_id' => 'e1', 'year_id' => 'y1', 'date' => '2027-03-03'];

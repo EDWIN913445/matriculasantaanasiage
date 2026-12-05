@@ -34,6 +34,11 @@ export function Empty({
 export function StatusBadge({ value }: { value: string }) {
   return <span className={`badge ${value.toLowerCase()}`}>{value}</span>;
 }
+// Estado del pago con la etiqueta del colegio: CONFIRMADO = «Pagado», FALLIDO = «Fallido», PENDIENTE = «Pendiente».
+const paymentLabels: Record<string, string> = { CONFIRMADO: "Pagado", FALLIDO: "Fallido", PENDIENTE: "Pendiente" };
+export function PaymentStatusBadge({ value, code = false }: { value: string; code?: boolean }) {
+  return <span className={`badge ${value.toLowerCase()}`} title={value}>{paymentLabels[value] ?? value}{code && value in paymentLabels ? ` · ${value}` : ""}</span>;
+}
 export function PageHeader({
   title,
   eyebrow = "Administración IE",

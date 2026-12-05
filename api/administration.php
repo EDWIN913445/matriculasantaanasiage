@@ -50,7 +50,7 @@ function saveSectionCatalogs(PDO $db,array $v): array {
         $sid=required($v,'section_id',64);$s=one($db,'SELECT * FROM sections WHERE id=? FOR UPDATE',[$sid]);if(!$s)fail('Sección no encontrada.',404);
         $room=optional($v,'room_id',64);$shift=optional($v,'shift_id',64);
         $oldRoom=one($db,'SELECT room_id FROM section_rooms WHERE section_id=?',[$sid])['room_id']??'';
-        if($room){$r=one($db,'SELECT * FROM rooms WHERE id=? FOR UPDATE',[$room]);if(!$r||($r['status']!=='Activo'&&$room!==$oldRoom))fail('Seleccione un ambiente activo.');if((int)$r['capacity']<(int)$s['capacity'])fail('El ambiente no cubre el aforo de la sección.',409);run($db,'INSERT INTO section_rooms(section_id,room_id) VALUES(?,?) ON DUPLICATE KEY UPDATE room_id=VALUES(room_id)',[$sid,$room]);}
+        if($room){$r=one($db,'SELECT * FROM rooms WHERE id=? FOR UPDATE',[$room]);if(!$r||($r['status']!=='Activo'&&$room!==$oldRoom))fail('Seleccione un ambiente activo.');if((int)$r['capacity']<(int)$s['capacity'])fail('El ambiente no cubre el aforo de la sección.',409);if($room!==$oldRoom)assertRoomFreeForSection($db,$sid,$room);run($db,'INSERT INTO section_rooms(section_id,room_id) VALUES(?,?) ON DUPLICATE KEY UPDATE room_id=VALUES(room_id)',[$sid,$room]);}
         else run($db,'DELETE FROM section_rooms WHERE section_id=?',[$sid]);
         $oldShift=one($db,'SELECT shift_id FROM section_shifts WHERE section_id=? AND year_id=?',[$sid,$year])['shift_id']??'';
         if($shift){$t=one($db,'SELECT * FROM school_shifts WHERE id=? FOR UPDATE',[$shift]);if(!$t||$t['year_id']!==$year||($t['status']!=='Activo'&&$shift!==$oldShift))fail('Seleccione un turno activo del año elegido.');if(one($db,'SELECT id FROM schedule_blocks WHERE year_id=? AND section_id=? AND (start_time<? OR end_time>?)',[$year,$sid,$t['start_time'],$t['end_time']]))fail('El turno no cubre los bloques existentes.',409);
@@ -59,6 +59,16 @@ function saveSectionCatalogs(PDO $db,array $v): array {
         else {if(one($db,'SELECT id FROM schedule_blocks WHERE year_id=? AND section_id=?',[$year,$sid]))fail('Conserve el turno mientras existan bloques horarios.',409);run($db,'DELETE FROM section_shifts WHERE section_id=? AND year_id=?',[$sid,$year]);}
         return ['ok'=>true];
     });
+}
+// El vínculo sección–ambiente no depende del año: al reasignar el ambiente se revisan los bloques de la
+// sección en todos los años registrados contra los bloques de otras secciones que ya usan ese ambiente.
+function assertRoomFreeForSection(PDO $db,string $section,string $room): void {
+    $cross=one($db,"SELECT y.year_number,mine.weekday,TIME_FORMAT(mine.start_time,'%H:%i') start_time,TIME_FORMAT(mine.end_time,'%H:%i') end_time,os.grade_name,os.section_name
+        FROM schedule_blocks mine JOIN schedule_blocks other ON other.year_id=mine.year_id AND other.weekday=mine.weekday AND other.section_id<>mine.section_id AND other.start_time<mine.end_time AND other.end_time>mine.start_time
+        JOIN section_rooms sr ON sr.section_id=other.section_id AND sr.room_id=? JOIN sections os ON os.id=other.section_id JOIN school_years y ON y.id=mine.year_id
+        WHERE mine.section_id=? ORDER BY y.year_number,mine.weekday,mine.start_time LIMIT 1",[$room,$section]);
+    if($cross){$days=[1=>'lunes',2=>'martes',3=>'miércoles',4=>'jueves',5=>'viernes',6=>'sábado',7=>'domingo'];
+        fail('El ambiente ya está ocupado por '.$cross['grade_name'].' '.$cross['section_name'].' el '.($days[(int)$cross['weekday']]??$cross['weekday']).' de '.$cross['start_time'].' a '.$cross['end_time'].' (año '.$cross['year_number'].'). Reprograme uno de los bloques o elija otro ambiente.',409);}
 }
 function assertCalendarChange(PDO $db,string $year,string $date): void {
     if(one($db,'SELECT m.id FROM attendance_months m JOIN school_years y ON y.id=m.year_id WHERE m.year_id=? AND m.closed_at IS NOT NULL AND ? BETWEEN DATE_SUB('.attendanceMonthEndSql().',INTERVAL DAY('.attendanceMonthEndSql().')-1 DAY) AND '.attendanceMonthEndSql(),[$year,$date]))fail('Existe una sección con ese mes cerrado. La fecha especial se conserva sin cambios.',409);

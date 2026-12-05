@@ -27,7 +27,9 @@ Fecha: 2026-12-04. Este documento cubre la sección 11 de las instrucciones y la
 2. **Anulación de matrícula = retiro o traslado con historial** (RF02 y RN09): no se borran registros ni se añade un estado nuevo, para no romper la asistencia, las nóminas y los reportes existentes.
 3. **Código de curso único en el catálogo institucional** (RN10): `course_catalog` identifica el curso institucional y `courses` conserva la oferta por sección enlazada a él. El código es único en todo el catálogo sin distinguir mayúsculas (corrección H01 de la auditoría).
 4. **Sección provisional y turno**: la matrícula nace en una sección del grado. Con el pago confirmado, el turno elegido la reubica (cambio con origen `Turno`, fechado en la matrícula), solo antes del inicio de clases.
-5. **Pago externo con confirmación manual**: no hay integración con Yape, Plin ni bancos, ni cobros automáticos. Administración configura el importe, el QR y la etiqueta de la cuenta; sin esa configuración no se registran pagos.
+5. **Pago externo con confirmación manual; pasarela preparada y desactivada** (2026-12-05): un QR estático de Yape no ofrece API ni notificaciones, por lo que el flujo vigente es manual: se registra quién pagó (declarado) y el personal anota lo verificado (pagador e importe). Existe un receptor firmado (`api/payment_webhook.php`, HMAC-SHA256, idempotente por evento, con validación de referencia, matrícula e importe) que solo se activa con `IE22627_PAYMENT_WEBHOOK_SECRET` y requiere un adaptador del proveedor contratado. El QR institucional recibido se incluye en `src/assets/pagos/`. Detalle en [CAMBIOS-CORRECCIONES-2026-12-05.md](CAMBIOS-CORRECCIONES-2026-12-05.md).
+9. **Cambio de sección**: archiva y retira los cursos de la sección anterior (`course_registration_history`) y traslada la confirmación de turno a la sección nueva; la reinscripción la hace el personal autorizado.
+10. **Ambiente por sección sin versión por año**: al reasignarlo se comprueban cruces en todos los años.
 6. **Solo el año activo más reciente es editable** en la interfaz (comportamiento previo conservado). Las pruebas de interfaz activan 2027 solo en los pasos que lo modifican.
 7. **Asistencia por lotes**: la lectura y escritura de una hoja completa se hace en pocas consultas (de unos 4,6 s a 0,8 s), con las mismas reglas.
 8. **Respaldos fuera del proyecto** con `IE22627_BACKUP_DIR`.
@@ -37,7 +39,10 @@ Fecha: 2026-12-04. Este documento cubre la sección 11 de las instrucciones y la
 | Pendiente | Responsable | Detalle |
 | --- | --- | --- |
 | Datos institucionales | Dirección | Código modular, dirección, teléfono, correo y sedes de la I.E. Santa Ana; registrarlos en Administración. No se inventaron. |
-| Importe, QR y cuenta de pago | Dirección / APAFA | Valores oficiales, **validación normativa** (cobros en IE pública) y autorización por escrito antes de habilitar pagos. |
+| Importe, QR y cuenta de pago | Dirección / APAFA | Para 2026, el formulario propone S/ 50.00 y el QR de Yape suministrado. Administración publica ambos al guardar. Queda por verificar la titularidad de la cuenta, el responsable de verificar operaciones y la autorización institucional del cobro. |
+| Confirmación automática de pagos | Dirección / Soporte TI | Contratar un proveedor (Culqi, Izipay, Niubiz, Mercado Pago, BBVA Cobro QR u otro), obtener credenciales y entorno de pruebas, escribir su adaptador y configurar `IE22627_PAYMENT_WEBHOOK_SECRET` y `IE22627_PAYMENT_PROVIDER` con HTTPS. |
+| Ambiente histórico por año | Dirección | Decidir si el vínculo sección–ambiente debe versionarse por año. |
+| PDF del LRPD | Equipo del proyecto | El `.docx` está actualizado; exportar de nuevo el PDF desde Word. |
 | Cupos, turnos, secciones, horas por curso y calendario | Dirección / coordinación | Los valores de prueba son ficticios (RN11). |
 | Contacto del apoderado (RN03) | Dirección | Ya se exige teléfono **o** correo en altas y ediciones; las fichas antiguas sin contacto se conservan. Confirmar si la institución prefiere exigir uno en particular. |
 | Servidor, HTTPS y dominio | Soporte TI | Ver [MANUAL-INSTALACION.md](MANUAL-INSTALACION.md) y [PUESTA-EN-SERVICIO.md](PUESTA-EN-SERVICIO.md). |

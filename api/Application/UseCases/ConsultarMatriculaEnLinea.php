@@ -51,6 +51,7 @@ final class ConsultarMatriculaEnLinea
         $activa = $m['status'] === 'Activo' && $m['year_status'] === 'Activo';
         $shift = $this->turnos->turnoDeSeccion($m['year_id'], $m['section_id']);
         $chosen = $shift && $this->turnos->eleccionConfirmada($matriculaId, $m['section_id'], $shift['id']);
+        $manual = $this->turnos->hayCambiosManuales($matriculaId);
         return [
             'shift_confirmed' => $chosen,
             'enrollment' => $m,
@@ -59,10 +60,15 @@ final class ConsultarMatriculaEnLinea
                 'amount' => $config['amount'], 'qr_image' => $config['qr_image'], 'account_label' => $config['account_label'],
                 'instructions' => $config['instructions'], 'configured' => $config['amount'] !== null && !empty($config['qr_image']),
             ] : ['configured' => false],
+            // Apoderados de la ficha (solo id, nombre y relación) para declarar quién pagó.
+            'guardians' => $this->pagos->apoderadosDeMatricula($matriculaId),
             'classes_start_date' => $inicio,
             'shift' => $this->turnos->turnoDeSeccion($m['year_id'], $m['section_id']),
             'shifts' => $this->turnos->turnosDelGrado($m['year_id'], $m['grade_id']),
-            'can_choose_shift' => $activa && $confirmado && ($this->hoy)() < $inicio && !$this->turnos->hayCambiosManuales($matriculaId),
+            'can_choose_shift' => $activa && $confirmado && ($this->hoy)() < $inicio && !$manual,
+            // Tras un cambio manual, el personal autorizado confirma el turno de la sección vigente.
+            'manual_change' => $manual,
+            'can_confirm_current_shift' => $activa && $confirmado && $manual && $shift !== null && !$chosen,
             'can_register_courses' => $activa && $confirmado && $chosen,
             'offering' => array_values($ofertas),
             'registered' => $inscritos,

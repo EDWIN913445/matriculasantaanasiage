@@ -135,16 +135,24 @@ export function AcademicFilters({
   all?: boolean;
 }) {
   const { selectedYearId, selectYear } = useDemo();
+  // En modo «Todos» el usuario puede consultar sin año; no se vuelve a imponer el año seleccionado.
+  const [anyYear, setAnyYear] = useState(false);
   useEffect(() => {
-    if (selectedYearId && value.year !== selectedYearId)
+    if (!anyYear && selectedYearId && value.year !== selectedYearId)
       onChange({ ...value, year: selectedYearId, grade: "", section: "" });
-  }, [onChange, selectedYearId, value]);
+  }, [anyYear, onChange, selectedYearId, value]);
   return (
     <div className="form-grid three no-print">
       <Field label="Año escolar">
         <select
-          value={selectedYearId || value.year}
+          value={anyYear ? "" : selectedYearId || value.year}
           onChange={(e) => {
+            if (all && !e.target.value) {
+              setAnyYear(true);
+              onChange({ ...value, year: "", grade: "", section: "" });
+              return;
+            }
+            setAnyYear(false);
             selectYear(e.target.value);
             onChange({ ...value, year: e.target.value, grade: "", section: "" });
           }}
@@ -192,8 +200,10 @@ export function AcademicFilters({
 }
 export function StudentPicker({
   onSelect,
+  loadDetails = true,
 }: {
   onSelect: (s: Student) => void;
+  loadDetails?: boolean;
 }) {
   const [search, setSearch] = useState(""),
     [page, setPage] = useState(1);
@@ -242,11 +252,15 @@ export function StudentPicker({
                         type="button"
                         className="btn secondary"
                         disabled={action.busy}
-                        onClick={() =>
-                          action.execute(async () =>
+                        onClick={() => {
+                          if (!loadDetails) {
+                            onSelect(s);
+                            return;
+                          }
+                          void action.execute(async () =>
                             onSelect(await studentsService.get(s.id)),
-                          )
-                        }
+                          );
+                        }}
                       >
                         Seleccionar
                       </button>

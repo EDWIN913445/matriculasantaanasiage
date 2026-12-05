@@ -15,9 +15,10 @@ import {
   useCatalogs,
   useRemote,
 } from "../../components/school/Shared";
+import { EnrollmentPaymentStep } from "../../components/school/EnrollmentPaymentStep";
 import { enrollmentService } from "../../services/enrollmentService";
 import { schoolApi } from "../../services/schoolApi";
-import type { AcademicFilter, Catalogs, Student } from "../../types/school";
+import type { AcademicFilter, Catalogs, Enrollment, Student } from "../../types/school";
 
 const links = [
   [
@@ -207,7 +208,8 @@ export function IndividualEnrollmentPage() {
     [student, setStudent] = useState<Student | null>(null),
     [draft, setDraft] = useState(emptyEnrollment),
     [guardian, setGuardian] = useState(""),
-    [result, setResult] = useState("");
+    [result, setResult] = useState(""),
+    [created, setCreated] = useState<Enrollment | null>(null);
   const catalogs = useCatalogs(),
     action = useAction();
   return (
@@ -216,12 +218,12 @@ export function IndividualEnrollmentPage() {
         title="Matrícula individual"
         eyebrow="Matrícula"
         back
-        description="Complete los cuatro pasos para registrar una matrícula."
+        description="Complete los pasos para registrar una matrícula y su pago con el QR institucional."
       />
       <Feedback error={action.error || catalogs.error} notice={result} />
       <Panel>
         <ol className="school-steps">
-          {["Identificar", "Destino", "Observaciones", "Confirmar"].map(
+          {["Identificar", "Destino", "Observaciones", "Confirmar", "Pago"].map(
             (x, i) => (
               <li key={x} className={step === i ? "active" : ""}>
                 {i + 1}. {x}
@@ -229,7 +231,7 @@ export function IndividualEnrollmentPage() {
             ),
           )}
         </ol>
-        {student && (
+        {student && step < 4 && (
           <div className="school-message">
             {student.last_name} {student.first_name} · {student.code}
           </div>
@@ -324,7 +326,19 @@ export function IndividualEnrollmentPage() {
             </p>
           </>
         )}
-        <div className="panel-actions">
+        {step === 4 && created && (
+          <EnrollmentPaymentStep
+            enrollmentId={created.id}
+            enrollmentNumber={created.number}
+            yearId={created.year_id}
+            onFinish={(message) => {
+              setResult(message);
+              setCreated(null);
+              setStep(0);
+            }}
+          />
+        )}
+        {step < 4 && <div className="panel-actions">
           {step > 0 && (
             <button
               className="btn secondary"
@@ -360,16 +374,17 @@ export function IndividualEnrollmentPage() {
                     student_id: student!.id,
                     guardian_id: guardian,
                   });
-                  setResult(`Matrícula ${r.number} registrada.`);
-                  setStep(0);
+                  setResult(`Matrícula ${r.number} registrada. Elija cómo queda el pago.`);
+                  setCreated(r);
                   setStudent(null);
+                  setStep(4);
                 })
               }
             >
               {action.busy ? "Registrando…" : "Confirmar matrícula"}
             </button>
           )}
-        </div>
+        </div>}
       </Panel>
     </>
   );

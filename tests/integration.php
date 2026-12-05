@@ -102,5 +102,6 @@ try {
     require __DIR__.'/operational.php';
     require __DIR__.'/completion.php';
     require __DIR__.'/online-enrollment.php';
+    require __DIR__.'/corrections.php';
     echo "\n$checks comprobaciones correctas. Base aislada conservada: $name\n";
 } finally {proc_terminate($process);proc_close($process);}

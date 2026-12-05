@@ -28,12 +28,26 @@ function saveYearPlan(PDO $db,array $v): array {
   foreach(rows($db,'SELECT b.*,ss.shift_id FROM schedule_blocks b JOIN section_shifts ss ON ss.year_id=b.year_id AND ss.section_id=b.section_id WHERE b.year_id=?',[$year]) as $b)assertClassSlots($validated,$days,(int)$b['weekday'],$b['shift_id'],$b['start_time'],$b['end_time']);
   // Changing workdays must not reclassify recorded or closed attendance.
   $old=yearPlan($db,$year);
+  if($old['pedagogical_minutes']!==$minutes)assertPedagogicalMinutesChange($db,$year,$old['pedagogical_minutes'],$minutes);
   if($old['work_days']!==$days&&(one($db,'SELECT id FROM attendance_months WHERE year_id=? AND closed_at IS NOT NULL',[$year])||one($db,'SELECT ar.id FROM attendance_records ar JOIN attendance_months am ON am.id=ar.month_id WHERE am.year_id=?',[$year])))fail('Los días laborables afectan asistencia registrada; conserve el calendario.',409);
   run($db,'INSERT INTO school_week_config(year_id,work_days,pedagogical_minutes) VALUES(?,?,?) ON DUPLICATE KEY UPDATE work_days=VALUES(work_days),pedagogical_minutes=VALUES(pedagogical_minutes)',[$year,implode(',',$days),$minutes]);
   run($db,'DELETE FROM school_time_slots WHERE year_id=?',[$year]);
   foreach($validated as $s)run($db,'INSERT INTO school_time_slots(id,year_id,shift_id,weekday,kind,start_time,end_time) VALUES(?,?,?,?,?,?,?)',[uid('slot'),$year,$s['shift_id'],$s['weekday'],$s['kind'],$s['start_time'],$s['end_time']]);
   return yearPlan($db,$year);
  });
+}
+// Cambiar la hora pedagógica no puede dejar cursos programados con una duración incompatible:
+// cada bloque debe contener horas pedagógicas enteras y el total debe ser horas del curso × minutos.
+// Si algún curso con bloques deja de cumplirlo, se bloquea el cambio y se pide reprogramar primero.
+function assertPedagogicalMinutesChange(PDO $db,string $year,int $oldMinutes,int $minutes): void {
+ $courses=rows($db,'SELECT c.id,c.course_name,c.hours,g.grade_name,s.section_name,SUM(TIME_TO_SEC(TIMEDIFF(b.end_time,b.start_time))/60) total,SUM(MOD(TIME_TO_SEC(TIMEDIFF(b.end_time,b.start_time))/60,?)<>0) partial FROM schedule_blocks b JOIN courses c ON c.id=b.course_id JOIN sections s ON s.id=c.section_id JOIN grades g ON g.id=s.grade_id WHERE b.year_id=? GROUP BY c.id,c.course_name,c.hours,g.grade_name,s.section_name ORDER BY g.grade_name,s.section_name,c.course_name',[$minutes,$year]);
+ // Incompatible: bloques con fracciones de hora, total que excede lo requerido, o un curso que estaba
+ // completo con la duración anterior y dejaría de estarlo con la nueva.
+ $bad=array_values(array_filter($courses,function($c)use($oldMinutes,$minutes){$t=(int)round((float)$c['total']);$h=(int)$c['hours'];return (int)$c['partial']>0||$t>$h*$minutes||($t===$h*$oldMinutes&&$t!==$h*$minutes);}));
+ $unlinked=(int)one($db,'SELECT COUNT(*) n FROM schedule_blocks WHERE year_id=? AND course_id IS NULL AND MOD(TIME_TO_SEC(TIMEDIFF(end_time,start_time))/60,?)<>0',[$year,$minutes])['n'];
+ if(!$bad&&!$unlinked)return;
+ $list=implode('; ',array_map(fn($c)=>$c['course_name'].' ('.$c['grade_name'].' '.$c['section_name'].'): '.(int)round((float)$c['total']).' min programados, '.((int)$c['hours']*$minutes).' requeridos',array_slice($bad,0,3)));
+ fail('No se puede cambiar la hora pedagógica de '.$oldMinutes.' a '.$minutes.' minutos: '.(count($bad)?count($bad).' curso(s) programado(s) quedarían con una duración incompatible ('.$list.(count($bad)>3?'; …':'').')':'').($unlinked?($bad?' y ':'').$unlinked.' bloque(s) sin curso no contienen horas pedagógicas enteras':'').'. Reprograme o elimine esos bloques en «Horario» y vuelva a guardar el plan.',409);
 }
 function assertClassSlots(array $slots,array $days,int $day,string $shift,string $start,string $end): void {
  if(!in_array($day,$days,true))fail('El bloque está fuera de los días laborables.',409);

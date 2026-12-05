@@ -58,7 +58,7 @@ En `production` el sistema exige HTTPS, usuario distinto de root y contraseña d
 2. **Años escolares**: fechas, días laborables, minutos pedagógicos y franjas. Solo un año activo a la vez.
 3. **Grados y secciones**: aforo, cursos con código único y estado Activo/Inactivo; turno y ambiente.
 4. **Personal**: docentes y su estado. **Horario**: programar bloques vinculados a cursos.
-5. **Matrícula en línea** (`/administracion/matricula-en-linea`): importe, cuenta, QR (PNG/JPEG/WEBP, hasta 500 KB), instrucciones e inicio de clases. **Configurar solo con valores autorizados por la dirección y validados normativamente.** Sin esta configuración no se registran pagos.
+5. **Matrícula en línea** (`/administracion/matricula-en-linea`): importe, cuenta, QR (PNG/JPEG/WEBP, hasta 500 KB; el botón «Usar el QR de Yape institucional» carga el QR incluido), instrucciones e inicio de clases. **Configurar solo con valores autorizados por la dirección y validados normativamente.** Sin esta configuración no se registran pagos.
 6. **Seguridad**: crear cuentas de secretaría, docente, consulta, emisor y receptor con sus ámbitos (año y sección); asignar a Secretaría el permiso de confirmar pagos si corresponde; crear cuentas de estudiante vinculadas a su ficha.
 
 ## 5. Respaldos
@@ -96,4 +96,15 @@ Seguir PUESTA-EN-SERVICIO.md → «Actualizar XAMPP y su base de trabajo»:
 2. Ejecutar la migración aditiva.
 3. Publicar la carpeta nueva y verificar el ingreso, los permisos y las exportaciones.
 
-Las migraciones de las fases 3 a 6 añaden tablas y columnas (`payments`, `payment_settings`, `payment_events`, `student_accounts`, `course_registrations`, `schedule_blocks.course_id`, `courses.code` y `courses.status`) sin borrar datos.
+Las migraciones de las fases 3 a 6 añaden tablas y columnas (`payments`, `payment_settings`, `payment_events`, `student_accounts`, `course_registrations`, `schedule_blocks.course_id`, `courses.code` y `courses.status`) sin borrar datos. Las correcciones del 2026-12-05 añaden en `payments` la referencia única, los datos del pagador declarado y de la verificación, y las tablas `payment_notifications` y `course_registration_history`; además, regularizan las inscripciones y los turnos que quedaron en una sección anterior.
+
+## 8. Confirmación automática de pagos (opcional)
+
+Queda desactivada mientras no exista contrato con un proveedor de pagos. Para activarla, con HTTPS:
+
+```powershell
+$env:IE22627_PAYMENT_WEBHOOK_SECRET='<secreto compartido de al menos 32 caracteres>'
+$env:IE22627_PAYMENT_PROVIDER='<nombre del proveedor>'
+```
+
+El proveedor (o su adaptador) envía `POST /ie-22627/api/payment_webhook.php` con las cabeceras `X-Webhook-Timestamp` (Unix) y `X-Webhook-Signature` (HMAC-SHA256 hexadecimal de `timestamp.cuerpo`). Sin el secreto, el receptor responde 503.

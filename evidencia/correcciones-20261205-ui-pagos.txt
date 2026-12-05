@@ -1,0 +1,26 @@
+UI NUEVA OK 1 · 1440px · Importe ficticio y QR de Yape institucional configurados por interfaz y conservados tras recarga
+UI NUEVA OK 2 · 1440px · Cuenta opcional del estudiante creada e inhabilitada desde Seguridad
+UI NUEVA OK 3 · 1440px · Habilitación de cuenta persistente y portal bloquea cursos sin pago
+UI NUEVA OK 4 · 1440px · Portal muestra el QR de Yape, el importe, la referencia única y la descarga del QR
+UI NUEVA OK 5 · 1440px · Registro y modificación de pago desde portal con pagador declarado y persistencia
+UI NUEVA OK 6 · 1440px · Secretaría sin permiso no confirma por pantalla ni URL directa
+UI NUEVA OK 7 · 1440px · Concesión de permiso, verificación con importe, declarado frente a verificado, anulación motivada y nueva confirmación
+UI NUEVA OK 8 · 1440px · Confirmación explícita del mismo turno, inscripción y persistencia tras recarga
+UI NUEVA OK 9 · 1440px · Descarga personal PDF/XLSX y acceso directo ajeno rechazado
+UI NUEVA OK 10 · 1440px · Revocación del permiso impide nuevas anulaciones
+UI NUEVA OK 11 · 1440px · Ficha nueva desde el formulario: aviso «Ver ficha», consulta con representante y búsqueda como «Sin matrícula»
+UI NUEVA OK 12 · 1440px · «Matrícula → Pagos de matrícula» muestra el QR de Yape del año
+UI NUEVA OK 13 · 1440px · Sin errores JavaScript en pagos y portal
+UI NUEVA OK 14 · 390px · Importe ficticio y QR de Yape institucional configurados por interfaz y conservados tras recarga
+UI NUEVA OK 15 · 390px · Cuenta opcional del estudiante creada e inhabilitada desde Seguridad
+UI NUEVA OK 16 · 390px · Habilitación de cuenta persistente y portal bloquea cursos sin pago
+UI NUEVA OK 17 · 390px · Portal muestra el QR de Yape, el importe, la referencia única y la descarga del QR
+UI NUEVA OK 18 · 390px · Registro y modificación de pago desde portal con pagador declarado y persistencia
+UI NUEVA OK 19 · 390px · Secretaría sin permiso no confirma por pantalla ni URL directa
+UI NUEVA OK 20 · 390px · Concesión de permiso, verificación con importe, declarado frente a verificado, anulación motivada y nueva confirmación
+UI NUEVA OK 21 · 390px · Confirmación explícita del mismo turno, inscripción y persistencia tras recarga
+UI NUEVA OK 22 · 390px · Descarga personal PDF/XLSX y acceso directo ajeno rechazado
+UI NUEVA OK 23 · 390px · Revocación del permiso impide nuevas anulaciones
+UI NUEVA OK 24 · 390px · Ficha nueva desde el formulario: aviso «Ver ficha», consulta con representante y búsqueda como «Sin matrícula»
+UI NUEVA OK 25 · 390px · «Matrícula → Pagos de matrícula» muestra el QR de Yape del año
+UI NUEVA OK 26 · 390px · Sin errores JavaScript en pagos y portal

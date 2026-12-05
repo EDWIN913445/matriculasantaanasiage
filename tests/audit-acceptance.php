@@ -50,14 +50,15 @@ auditCase('H-teléfono-o-correo-y-legado',function()use($db,$student){
  $old=http('students',['id'=>$student['id']]);http('students',['id'=>$student['id']],$old,'PATCH',422);
  $old['guardians'][0]['email']='tutor@example.invalid';http('students',['id'=>$student['id']],$old,'PATCH');
 });
-$confirm=['resource'=>'payment-confirm','body'=>['enrollment_id'=>$eid,'action'=>'confirm']];
+$registered=one($db,'SELECT operation_code,method FROM payments WHERE enrollment_id=?',[$eid]);
+$confirm=['resource'=>'payment-confirm','body'=>['enrollment_id'=>$eid,'action'=>'confirm','reviewed_operation_code'=>$registered['operation_code'],'reviewed_method'=>$registered['method'],'verified_payer_name'=>'Pagador Ficticio','verified_amount'=>'1.00']];
 $annul=['resource'=>'payment-confirm','body'=>['enrollment_id'=>$eid,'action'=>'annul','reason'=>'Ensayo concurrente']];
 auditCase('I-confirmaciones-simultáneas',function()use($db,$eid,$confirm){run($db,"UPDATE payments SET status='PENDIENTE',confirmed_by=NULL,confirmed_at=NULL WHERE enrollment_id=?",[$eid]);$r=race([$confirm,$confirm]);assertAudit(count(array_filter($r,fn($x)=>$x['ok']))===1,'Solo una confirmación debe tener éxito');});
 auditCase('I-anulaciones-simultáneas',function()use($annul){$r=race([$annul,$annul]);assertAudit(count(array_filter($r,fn($x)=>$x['ok']))===1,'Solo una anulación debe tener éxito');});
 auditCase('I-confirmación-frente-anulación',function()use($confirm,$annul,$db,$eid){race([$confirm,$annul]);$p=one($db,'SELECT * FROM payments WHERE enrollment_id=?',[$eid]);assertAudit(($p['status']==='CONFIRMADO')===($p['confirmed_at']!==null&&$p['confirmed_by']!==null),'Estado de confirmación inconsistente');});
 $enrollAudit=function($code)use($db){$s=http('students',[],fixture($code),'POST',201);$e=http('enrollments',[],['year_id'=>'y-2026','grade_id'=>'g-1','section_id'=>'s-1a','phase_id'=>'ph-1','student_id'=>$s['id'],'enrollment_date'=>'2026-11-20','enrollment_type'=>'Ingreso'],'POST',201);return $e['id'];};
 $e2=$enrollAudit('RACE2');$e3=$enrollAudit('RACE3');
-auditCase('I-operación-duplicada-concurrente',function()use($e2,$e3,$db){$r=race(array_map(fn($id)=>['resource'=>'payments','body'=>['enrollment_id'=>$id,'method'=>'Yape','operation_code'=>'RACE-UNICO']],[$e2,$e3]));assertAudit(count(array_filter($r,fn($x)=>$x['ok']))===1,'Código duplicado debe tener un ganador');assertAudit((int)one($db,"SELECT COUNT(*) n FROM payments WHERE operation_code='RACE-UNICO'")['n']===1,'Código duplicado persistido');});
+auditCase('I-operación-duplicada-concurrente',function()use($e2,$e3,$db){$r=race(array_map(fn($id)=>['resource'=>'payments','body'=>['enrollment_id'=>$id,'method'=>'Yape','operation_code'=>'RACE-UNICO','payer_relationship'=>'Otro familiar','payer_name'=>'Pagador Ficticio']],[$e2,$e3]));assertAudit(count(array_filter($r,fn($x)=>$x['ok']))===1,'Código duplicado debe tener un ganador');assertAudit((int)one($db,"SELECT COUNT(*) n FROM payments WHERE operation_code='RACE-UNICO'")['n']===1,'Código duplicado persistido');});
 $afternoon=http('shifts',[],['year_id'=>'y-2026','name'=>'Tarde auditoría','start_time'=>'13:00','end_time'=>'18:00','status'=>'Activo']);
 http('section-catalogs',[],['year_id'=>'y-2026','section_id'=>'s-1b','shift_id'=>$afternoon['id'],'room_id'=>'']);run($db,"UPDATE sections SET capacity=1 WHERE id='s-1b'");
 run($db,"UPDATE payments SET status='CONFIRMADO' WHERE enrollment_id IN (?,?,?)",[$eid,$e2,$e3]);

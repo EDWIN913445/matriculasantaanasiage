@@ -4,7 +4,7 @@ import { Mail, LockKeyhole } from 'lucide-react';
 import { useAccess } from '../../context/AccessContext';
 import { Feedback, useAction } from '../../components/school/Shared';
 import { Loading } from '../../components/ui';
-
+import schoolCrest from '../../assets/escudo-santa-ana.jpg';
 
 export function LocalAccess() {
   const { user, login, logout, loading } = useAccess();
@@ -28,7 +28,9 @@ export function LocalAccess() {
           <path d="M329 620 C327 500 401 438 474 422 C533 409 570 417 600 426 L600 620Z" fill="white" fillOpacity="0.06"/>
         </svg>
         <div className="login-school">
-          <div className="login-badge-frame"><span className="login-badge login-badge-text" role="img" aria-label="I.E. Santa Ana">SA</span></div>
+          <div className="login-badge-frame">
+            <img className="login-badge" src={schoolCrest} alt="Escudo de la I.E. Santa Ana de Chincha" width={1280} height={720} />
+          </div>
           <h2>I.E. Santa Ana</h2>
           <p>Chincha Alta</p>
         </div>

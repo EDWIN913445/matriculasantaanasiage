@@ -8,7 +8,7 @@ $relative=substr($path,strlen($prefix));
 if(in_array($relative,['api/school.php','api/data.php'],true)){require __DIR__.'/../'.$relative;exit;}
 $dist=realpath(__DIR__.'/../dist');$file=realpath($dist.'/'.$relative);
 if($file&&str_starts_with($file,$dist.DIRECTORY_SEPARATOR)&&is_file($file)){
-    $type=['js'=>'text/javascript','css'=>'text/css','svg'=>'image/svg+xml','png'=>'image/png','ico'=>'image/x-icon'][pathinfo($file,PATHINFO_EXTENSION)]??'application/octet-stream';
+    $type=['js'=>'text/javascript','css'=>'text/css','svg'=>'image/svg+xml','png'=>'image/png','jpg'=>'image/jpeg','jpeg'=>'image/jpeg','ico'=>'image/x-icon'][pathinfo($file,PATHINFO_EXTENSION)]??'application/octet-stream';
     header('Content-Type: '.$type);readfile($file);exit;
 }
 header('Content-Type: text/html; charset=utf-8');readfile($dist.'/index.html');

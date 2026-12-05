@@ -46,27 +46,41 @@ require_once __DIR__.'/vendor/tfpdf/tfpdf.php';
 class SchoolReportPdf extends tFPDF {
     public array $report;public array $widths=[];public float $fontSize=8;public float $lineHeight=4;
     public function lines(string $value,float $width): array {
-        $result=[];foreach(explode("\n",str_replace("\r",'',str_replace("\t",' ',$value))) as $paragraph){$line='';foreach(mb_str_split($paragraph) as $c){if($line!==''&&$this->GetStringWidth($line.$c)>$width){$result[]=$line;$line='';}$line.=$c;}$result[]=$line;}return $result;
+        // Ajuste por palabras; solo una palabra más ancha que la columna se corta por caracteres.
+        $result=[];
+        foreach(explode("\n",str_replace("\r",'',str_replace("\t",' ',$value))) as $paragraph){
+            $line='';
+            foreach(preg_split('/(?<= )/u',$paragraph) as $word){
+                if($line!==''&&$this->GetStringWidth(rtrim($line.$word))>$width){$result[]=rtrim($line);$line='';}
+                if($this->GetStringWidth(rtrim($word))<=$width){$line.=$word;continue;}
+                foreach(mb_str_split($word) as $c){if($line!==''&&$this->GetStringWidth($line.$c)>$width){$result[]=$line;$line='';}$line.=$c;}
+            }
+            $result[]=rtrim($line);
+        }
+        return $result;
     }
     public function tableRow(array $row,bool $header=false): void {
         $wrapped=[];$max=1;foreach($row as $i=>$v){$wrapped[$i]=$this->lines((string)$v,$this->widths[$i]-2);$max=max($max,count($wrapped[$i]));}
         $height=$max*$this->lineHeight+2;
         if(!$header&&$this->GetY()+$height>195)$this->AddPage();
-        $x=10;$y=$this->GetY();$this->SetFillColor($header?225:255,$header?239:255,$header?231:255);
+        $x=10;$y=$this->GetY();$recess=!$header&&in_array('Recreo',$row,true);$this->SetFillColor($header?225:($recess?253:255),$header?239:($recess?243:255),$header?231:($recess?223:255));
         foreach($wrapped as $i=>$lines){$w=$this->widths[$i];$this->Rect($x,$y,$w,$height,'DF');$this->SetXY($x+1,$y+1);foreach($lines as $line){$this->SetX($x+1);$this->Cell($w-2,$this->lineHeight,$line,0,2);}$x+=$w;}$this->SetXY(10,$y+$height);
     }
     public function Header(): void {
         $this->SetFont('School','',12);$this->SetTextColor(20,80,59);$this->MultiCell(277,6,$this->report['institution'].' · '.$this->report['title']);
         $this->SetFont('School','',8);$this->SetTextColor(40,40,40);$this->MultiCell(277,4,'Documento interno de I.E. Santa Ana, Chincha Alta · Emitido: '.$this->report['issued'].' · Usuario: '.$this->report['actor']);
         foreach($this->report['context'] as $line)$this->MultiCell(277,4,$line);
-        $this->Cell(277,5,count($this->report['rows']).' registros',0,1);$this->SetFont('School','',$this->fontSize);$this->tableRow($this->report['headers'],true);
+        $this->Cell(277,5,$this->report['count_label']??count($this->report['rows']).' registros',0,1);$this->SetFont('School','',$this->fontSize);$this->tableRow($this->report['headers'],true);
     }
     public function Footer(): void {$this->SetY(-10);$this->SetFont('School','',7);$this->Cell(277,4,'I.E. Santa Ana, Chincha Alta · Documento interno · Página '.$this->PageNo(),0,0,'R');}
 }
 function reportPdf(array $r): string {
+    // Horario personal: cuadrícula semanal (horas × días) en lugar de la lista usada por XLSX/CSV.
+    if(!empty($r['grid']['rows']))$r=[...$r,'headers'=>$r['grid']['headers'],'rows'=>$r['grid']['rows'],'notes'=>[...($r['grid']['notes']??[]),...($r['notes']??[])],'count_label'=>count($r['grid']['rows']).' franjas · lunes a viernes','grid_widths'=>true];
     $pdf=new SchoolReportPdf('L','mm','A4');$pdf->SetMargins(10,8,10);$pdf->SetAutoPageBreak(false);$pdf->report=$r;
     $pdf->AddFont('School','','DejaVuSansCondensed.ttf',true);$n=count($r['headers']);
     if($n>20){$pdf->widths=[25,55,...array_fill(0,$n-2,197/($n-2))];$pdf->fontSize=6;$pdf->lineHeight=3;}
+    elseif(!empty($r['grid_widths'])){$pdf->widths=[27,...array_fill(0,$n-1,250/max(1,$n-1))];$pdf->lineHeight=4.2;}
     else {$weights=[];foreach($r['headers'] as $i=>$h){$m=mb_strlen($h);foreach($r['rows'] as $row)$m=max($m,mb_strlen((string)$row[$i]));$weights[]=min(48,max(12,$m));}$sum=array_sum($weights);$pdf->widths=array_map(fn($w)=>277*$w/$sum,$weights);}
     $pdf->AddPage();$pdf->SetDrawColor(190,200,195);foreach($r['rows'] as $row)$pdf->tableRow($row);
     if(!$r['rows'])$pdf->MultiCell(277,6,'Sin registros para los filtros seleccionados.');

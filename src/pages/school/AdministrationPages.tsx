@@ -54,12 +54,22 @@ export function YearSelect({ value = '', onChange = () => {} }: { value?: string
 export function SectionCatalogLinks({ sectionId, initialYear = '', onSaved }: { sectionId: string; initialYear?: string; onSaved?: () => void }) {
   const { data, selectedYearId, readOnlyYear } = useDemo();const [draft, setDraft] = useState<{ room_id: string; shift_id: string } | null>(null);
   const selectedYear = selectedYearId || initialYear;
-  const remote = useRemote(async () => ({ rooms: await schoolApi<Room[]>('rooms'), shifts: await schoolApi<Shift[]>('shifts', { year_id: selectedYear }), links: await schoolApi<SectionLinks>('section-catalogs', { year_id: selectedYear }) }), [selectedYear, sectionId]);
+  const remote = useRemote(async () => {
+    if (!selectedYear) return null;
+
+    const [rooms, shifts, links] = await Promise.all([
+      schoolApi<Room[]>('rooms'),
+      schoolApi<Shift[]>('shifts', { year_id: selectedYear }),
+      schoolApi<SectionLinks>('section-catalogs', { year_id: selectedYear }),
+    ]);
+    return { rooms, shifts, links };
+  }, [selectedYear, sectionId]);
   const action = useAction(), current = remote.data;
   const linkedRoom = current?.links.rooms.find(r => r.section_id === sectionId), linkedShift = current?.links.shifts.find(s => s.section_id === sectionId);
   const value = draft || { room_id: linkedRoom?.room_id || '', shift_id: linkedShift?.shift_id || '' };
   return <div className="catalog-links"><h3>Aula y turno del catálogo</h3><p className="muted">Guarde primero los datos de una sección nueva. Los textos anteriores se conservan arriba.</p><Feedback error={action.error || remote.error} notice={action.notice} />
     <YearSelect value={selectedYear} onChange={() => setDraft(null)} />
+    {!selectedYear && <p className="muted">Selecciona un año escolar para vincular el aula y el turno.</p>}
     {current && <><fieldset className="school-fieldset" disabled={readOnlyYear}><div className="form-grid"><Field label="Ambiente asignado"><select value={value.room_id} onChange={e => setDraft({ ...value, room_id: e.target.value })}><option value="">Conservar aula de texto, sin vínculo</option>{current.rooms.filter(r => r.status === 'Activo' || r.id === linkedRoom?.room_id).map(r => <option key={r.id} value={r.id}>{r.code} · {r.name} · {r.status} · {r.site_name}</option>)}</select></Field><Field label="Turno del año"><select value={value.shift_id} onChange={e => setDraft({ ...value, shift_id: e.target.value })}><option value="">Sin vínculo al catálogo</option>{current.shifts.filter(s => s.status === 'Activo' || s.id === linkedShift?.shift_id).map(s => <option key={s.id} value={s.id}>{s.name} · {s.start_time.slice(0, 5)}–{s.end_time.slice(0, 5)} · {s.status}</option>)}</select></Field></div></fieldset>
     <p>Guardado: {linkedRoom ? `${linkedRoom.code} · ${linkedRoom.name} (${linkedRoom.status})` : 'Aula de texto'} · {linkedShift ? `${linkedShift.name} (${linkedShift.status})` : 'Turno de texto'}</p>
     {!readOnlyYear&&<button type="button" className="btn secondary" disabled={action.busy || !data?.grades.some(g => g.sections.some(s => s.id === sectionId))} onClick={() => action.execute(async () => { await schoolApi('section-catalogs', {}, { year_id: selectedYear, section_id: sectionId, ...value }); setDraft(null); remote.reload(); onSaved?.(); action.setNotice('Aula y turno vinculados.'); })}>Guardar aula y turno</button>}</>}

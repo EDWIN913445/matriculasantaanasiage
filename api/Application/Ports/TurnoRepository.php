@@ -16,4 +16,5 @@ interface TurnoRepository
     public function confirmarEleccion(string $matriculaId, string $seccionId, string $turnoId, ?string $actorId): void;
     public function eleccionConfirmada(string $matriculaId, string $seccionId, string $turnoId): bool;
     public function eliminarCambio(string $cambioId): void;
+    public function eliminarEleccion(string $matriculaId): void;
 }

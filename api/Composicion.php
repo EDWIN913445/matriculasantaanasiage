@@ -11,6 +11,7 @@ use IE22627\Application\UseCases\ConfirmarPago;
 use IE22627\Application\UseCases\ConsultarMatriculaEnLinea;
 use IE22627\Application\UseCases\ElegirTurno;
 use IE22627\Application\UseCases\InscribirCursos;
+use IE22627\Application\UseCases\ProcesarNotificacionPago;
 use IE22627\Application\UseCases\RegistrarPago;
 use IE22627\Application\UseCases\CrearMatricula;
 use IE22627\Application\UseCases\EnviarNomina;
@@ -73,6 +74,8 @@ function componerCambiarSeccion(PDO $db): CambiarSeccion
         new MysqlSeccionRepository($db),
         new MysqlAsistenciaRepository($db),
         new MysqlAutorizacion($db),
+        new MysqlTurnoRepository($db),
+        new MysqlInscripcionRepository($db),
     );
 }
 
@@ -134,7 +137,13 @@ function autorizacionMysql(PDO $db, bool $portal): AutorizacionPort
 
 function componerRegistrarPago(PDO $db, bool $portal = false): RegistrarPago
 {
-    return new RegistrarPago(new MysqlPagoRepository($db), new MysqlMatriculaRepository($db), new MysqlAnioAcademicoRepository($db), autorizacionMysql($db, $portal));
+    return new RegistrarPago(new MysqlPagoRepository($db), new MysqlMatriculaRepository($db), new MysqlAnioAcademicoRepository($db), autorizacionMysql($db, $portal), $portal ? 'Portal' : 'Secretaria');
+}
+
+// Confirmación automática por pasarela: la firma la valida NotificacionesPagoController.
+function componerProcesarNotificacionPago(PDO $db): ProcesarNotificacionPago
+{
+    return new ProcesarNotificacionPago(new MysqlPagoRepository($db), new MysqlMatriculaRepository($db));
 }
 
 function componerConfirmarPago(PDO $db): ConfirmarPago
@@ -152,7 +161,7 @@ function componerElegirTurno(PDO $db, bool $portal = false): ElegirTurno
     return new ElegirTurno(
         new MysqlMatriculaRepository($db), new MysqlAnioAcademicoRepository($db), new MysqlPagoRepository($db),
         new MysqlTurnoRepository($db), new MysqlAsistenciaRepository($db), new MysqlInscripcionRepository($db),
-        autorizacionMysql($db, $portal), fn(): string => date('Y-m-d'),
+        autorizacionMysql($db, $portal), fn(): string => date('Y-m-d'), $portal,
     );
 }
 

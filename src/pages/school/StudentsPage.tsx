@@ -74,7 +74,8 @@ export function StudentsPage() {
     [page, setPage] = useState(1);
   const [draft, setDraft] = useState<Student | null>(null),
     [readOnly, setReadOnly] = useState(false),
-    [tab, setTab] = useState(0);
+    [tab, setTab] = useState(0),
+    [saved, setSaved] = useState<Pick<Student, "id" | "code" | "first_name" | "last_name"> | null>(null);
   const catalogs = useCatalogs(),
     action = useAction();
   const list = useRemote(
@@ -136,8 +137,22 @@ export function StudentsPage() {
       />
       <Feedback
         error={action.error || list.error || catalogs.error}
-        notice={action.notice}
+        notice={saved ? "" : action.notice}
       />
+      {saved && (
+        <div className="school-message success saved-student" role="status" data-testid="saved-student">
+          <span>
+            Ficha guardada con sus representantes: <b>{saved.code}</b> · {saved.last_name} {saved.first_name}.
+            {" "}El listado muestra la ficha por su código.
+          </span>
+          <button type="button" className="btn secondary" onClick={() => open(saved.id, true)}>
+            Ver ficha
+          </button>
+          <button type="button" className="btn secondary" onClick={() => { setSaved(null); setSearch(""); setPage(1); }}>
+            Cerrar aviso
+          </button>
+        </div>
+      )}
       <Panel>
         <div className="form-grid three">
           <Field label="Buscar">
@@ -146,6 +161,7 @@ export function StudentsPage() {
               placeholder="Nombres, apellidos, documento o código"
               onChange={(e) => {
                 setSearch(e.target.value);
+                setSaved(null);
                 setPage(1);
               }}
             />
@@ -159,7 +175,7 @@ export function StudentsPage() {
               }}
             >
               <option value="">Todos</option>
-              {studentStates.map((s) => (
+              {[...studentStates, "Sin matrícula"].map((s) => (
                 <option key={s}>{s}</option>
               ))}
             </select>
@@ -179,6 +195,10 @@ export function StudentsPage() {
             </select>
           </Field>
         </div>
+        <p className="muted">
+          Sin grado ni sección se listan los matriculados del año y las fichas que aún no tienen matrícula
+          («Sin matrícula»). La búsqueda por código o nombre recorre todas las fichas de su ámbito.
+        </p>
         {catalogs.data && (
           <AcademicFilters
             all
@@ -268,8 +288,16 @@ export function StudentsPage() {
               e.preventDefault();
               if (readOnlyYear) return;
               action.execute(async () => {
-                await studentsService.save(draft);
+                const result = await studentsService.save(draft);
                 setDraft(null);
+                // La ficha recién guardada queda visible: se busca por su código en todas las
+                // fichas del ámbito, sin filtros de estado que la oculten.
+                setSaved({ id: result.id, code: result.code, first_name: result.first_name, last_name: result.last_name });
+                setSearch(result.code);
+                setStatus("");
+                setCondition("");
+                setFilter(({ year }) => ({ year, grade: "", section: "" }));
+                setPage(1);
                 list.reload();
                 action.setNotice("Ficha guardada con sus representantes.");
               });

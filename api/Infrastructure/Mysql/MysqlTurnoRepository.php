@@ -58,6 +58,11 @@ final class MysqlTurnoRepository implements TurnoRepository
         return (bool)one($this->db, 'SELECT enrollment_id FROM enrollment_shift_choices WHERE enrollment_id=? AND section_id=? AND shift_id=?', [$matriculaId,$seccionId,$turnoId]);
     }
 
+    public function eliminarEleccion(string $matriculaId): void
+    {
+        run($this->db, 'DELETE FROM enrollment_shift_choices WHERE enrollment_id=?', [$matriculaId]);
+    }
+
     public function eliminarCambio(string $cambioId): void
     {
         run($this->db, "DELETE FROM section_changes WHERE id=? AND origin='Turno'", [$cambioId]);

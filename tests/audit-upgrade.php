@@ -34,6 +34,11 @@ define('IE22627_LIBRARY_ONLY',true);require_once __DIR__.'/../api/data.php';
 $db=db();$db->exec(strip(file_get_contents(__DIR__.'/../database/schema.sql')));replaceData($db,seedData());
 require_once __DIR__.'/../database/local-access.php';seedLocalAccess($db);
 foreach([
+    // Correcciones 2026-12-05 (pagador, verificación, pasarela e historial de inscripciones).
+    'DROP TABLE payment_notifications','DROP TABLE course_registration_history',
+    'ALTER TABLE payments DROP FOREIGN KEY fk_payment_payer_guardian','ALTER TABLE payments DROP INDEX fk_payment_payer_guardian','ALTER TABLE payments DROP INDEX uq_payment_reference',
+    'ALTER TABLE payments MODIFY status ENUM(\'PENDIENTE\',\'CONFIRMADO\') NOT NULL DEFAULT \'PENDIENTE\'',
+    'ALTER TABLE payments DROP COLUMN reference, DROP COLUMN payer_name, DROP COLUMN payer_relationship, DROP COLUMN payer_guardian_id, DROP COLUMN reported_channel, DROP COLUMN verification_method, DROP COLUMN verified_payer_name, DROP COLUMN verified_amount, DROP COLUMN verification_note, DROP COLUMN provider, DROP COLUMN provider_payment_id, DROP COLUMN failure_reason, DROP COLUMN failed_by, DROP COLUMN failed_at',
     'ALTER TABLE courses DROP FOREIGN KEY fk_offer_catalog','ALTER TABLE courses DROP COLUMN catalog_id','DROP TABLE course_catalog',
     'DROP TABLE enrollment_shift_choices','ALTER TABLE payment_events DROP COLUMN result',
     "ALTER TABLE payment_events MODIFY action ENUM('CREADO','REGISTRADO','MODIFICADO','CONFIRMADO','ANULADO') NOT NULL",
@@ -61,7 +66,7 @@ $block->execute(['upg-b-unico',$staff,'Curso único','11:00','11:45']);
 $block->execute(['upg-b-ambiguo',$staff,'Área ambigua','12:00','12:45']);
 $block->execute(['upg-b-sin',$staff,'Área inexistente','12:45','13:30']);
 $accounts='SELECT id,username,display_name,password_hash,role,active FROM local_users ORDER BY id';
-$tables=['accounts'=>$accounts,'permisos'=>'SELECT * FROM user_permissions ORDER BY user_id,permission','ámbitos'=>'SELECT * FROM user_scopes ORDER BY user_id,year_id,section_id','vínculos'=>'SELECT * FROM student_accounts ORDER BY user_id','pagos'=>'SELECT * FROM payments ORDER BY id','eventos'=>'SELECT id,payment_id,action,actor_id,detail FROM payment_events ORDER BY id','matrículas'=>'SELECT * FROM enrollments ORDER BY id'];
+$tables=['accounts'=>$accounts,'permisos'=>'SELECT * FROM user_permissions ORDER BY user_id,permission','ámbitos'=>'SELECT * FROM user_scopes ORDER BY user_id,year_id,section_id','vínculos'=>'SELECT * FROM student_accounts ORDER BY user_id','pagos'=>'SELECT id,enrollment_id,amount,method,operation_code,status,registered_by,registered_at,confirmed_by,confirmed_at,created_at FROM payments ORDER BY id','eventos'=>'SELECT id,payment_id,action,actor_id,detail FROM payment_events ORDER BY id','matrículas'=>'SELECT * FROM enrollments ORDER BY id'];
 $before=array_map(fn($sql)=>snapshot($db,$sql),$tables);
 
 // 4. Migración real, dos veces, como proceso independiente.
@@ -71,6 +76,9 @@ for($run=1;$run<=2;$run++){
 }
 foreach($tables as $label=>$sql)check($before[$label]!==[] && snapshot($db,$sql)===$before[$label],"Se conservan $label (".count($before[$label])." filas) tras dos migraciones");
 check($db->query("SELECT role FROM local_users WHERE id='upg-est'")->fetchColumn()==='estudiante','El rol estudiante sigue admitido');
+$upgPay=$db->query("SELECT reference,reported_channel,verification_method,verified_payer_name,payer_name FROM payments WHERE id='upg-pay'")->fetch(PDO::FETCH_ASSOC);
+check(preg_match('/^MAT-2026-[A-Z0-9]{8}$/',(string)$upgPay['reference'])===1&&$upgPay['reported_channel']==='Secretaria'&&$upgPay['verification_method']==='Manual'&&$upgPay['verified_payer_name']===null&&$upgPay['payer_name']===null,'Pagos anteriores: reciben referencia única y verificación manual, sin inventar pagador');
+check((int)$db->query('SELECT COUNT(*) FROM payments WHERE reference IS NULL')->fetchColumn()===0,'Todos los pagos existentes tienen referencia tras la migración');
 
 // 5. H07: vínculo solo inequívoco.
 $link=fn(string $id)=>$db->query("SELECT course_id FROM schedule_blocks WHERE id='$id'")->fetchColumn();

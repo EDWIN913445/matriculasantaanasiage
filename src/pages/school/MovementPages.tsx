@@ -704,7 +704,7 @@ export function SectionChangesPage() {
             disabled={action.busy || !enrollment || !section || !resolution}
             onClick={() =>
               action.execute(async () => {
-                await schoolApi(
+                const result = await schoolApi<{ courses_removed: number; next_step: string }>(
                   "section-changes",
                   {},
                   {
@@ -717,7 +717,9 @@ export function SectionChangesPage() {
                 );
                 setOpen(false);
                 list.reload();
-                action.setNotice("Sección actualizada; historial conservado.");
+                action.setNotice(
+                  `Sección actualizada; historial y asistencia conservados.${result.courses_removed ? ` ${result.courses_removed} curso(s) de la sección anterior pasaron al historial de inscripciones.` : ""} ${result.next_step}`,
+                );
               })
             }
           >

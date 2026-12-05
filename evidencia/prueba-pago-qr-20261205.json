@@ -1,0 +1,17 @@
+{
+  "database": "ie22627_ui_20261205_115659_f0e0",
+  "importe_ficticio": "50.00",
+  "pasos": [
+    "Sin importe configurado, el sistema rechaza registrar pagos (409)",
+    "Importe ficticio S/ 50.00 y QR de Yape guardados; el QR almacenado es idéntico byte a byte al recibido (84121 bytes)",
+    "Portal (390 px): QR visible, importe S/ 50.00, referencia MAT-2026-5D43CE80; «Descargar QR» entrega la misma imagen (qr-pago-matricula-MAT-2026-5D43CE80.jpg)",
+    "Estudiante reporta operación 12345678 pagada por «María Ficticia Prueba (Madre)»; queda PENDIENTE y turno/cursos siguen bloqueados",
+    "El mismo código de operación no se acepta para otra matrícula (409)",
+    "Búsqueda por referencia; al verificar con importe distinto (S/ 5.00) la confirmación se rechaza",
+    "Secretaría confirma con S/ 50.00; el detalle muestra declarado (María Ficticia Prueba) frente a verificado (Maria F. Prueba) y la bitácora",
+    "Con el pago confirmado, el estudiante elige turno, se inscribe y descarga su horario PDF",
+    "Exportación CSV de pagos incluye referencia, pagador declarado y verificado",
+    "Sin errores JavaScript en las tres sesiones"
+  ],
+  "errors": []
+}

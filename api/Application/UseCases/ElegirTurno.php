@@ -35,6 +35,7 @@ final class ElegirTurno
         private readonly InscripcionRepository $inscripciones,
         private readonly AutorizacionPort $autorizacion,
         callable $hoy,
+        private readonly bool $portal = false,
     ) {
         $this->hoy = $hoy;
     }
@@ -51,9 +52,18 @@ final class ElegirTurno
         $this->autorizacion->asegurarAmbito($m['year_id'], $m['section_id']);
         ReglasCambioSeccion::exigirActiva($m);
         ReglasPago::exigirConfirmado($this->pagos->buscarPorMatricula($id));
-        ReglasTurno::exigirAntesDeClases(($this->hoy)(), Anio::inicioDeClases($anio));
-        ReglasTurno::exigirSinCambiosManuales($this->turnos->hayCambiosManuales($id));
         $turnoId = Entrada::requerido($v, 'shift_id', 64);
+        if ($this->turnos->hayCambiosManuales($id)) {
+            // Tras un cambio manual el estudiante no reubica en línea. El personal autorizado solo
+            // confirma el turno de la sección vigente (sin mover la matrícula), lo que habilita volver
+            // a inscribir cursos. Otro turno exige un nuevo cambio de sección con resolución.
+            ReglasTurno::exigirSinCambiosManuales($this->portal);
+            $actual = $this->turnos->turnoDeSeccion($m['year_id'], $m['section_id']);
+            ReglasTurno::exigirTurnoDeSeccionVigente($actual, $turnoId);
+            $this->turnos->confirmarEleccion($id, $m['section_id'], $turnoId, $this->autorizacion->actorId());
+            return ['section_id' => $m['section_id'], 'shift' => $actual, 'changed' => false];
+        }
+        ReglasTurno::exigirAntesDeClases(($this->hoy)(), Anio::inicioDeClases($anio));
         $turno = null;
         foreach ($this->turnos->turnosDelGrado($m['year_id'], $m['grade_id']) as $t) {
             if ($t['id'] === $turnoId) {
@@ -86,7 +96,7 @@ final class ElegirTurno
         }
         $this->matriculas->actualizarSeccion($id, $destino['id']);
         $this->matriculas->registrarHistorial($id, 'Activo', 'Activo', 'Elección de turno: ' . $turno['name'], $fecha);
-        $this->inscripciones->borrarDeMatricula($id);
+        $this->inscripciones->archivarYRetirar($id, 'Elección de turno: ' . $turno['name'], $this->autorizacion->actorId());
         return ['section_id' => $destino['id'], 'shift' => $turno, 'changed' => true];
     }
 }

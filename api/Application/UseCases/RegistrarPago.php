@@ -12,8 +12,9 @@ use IE22627\Domain\Pago\ReglasPago;
 use IE22627\Domain\Shared\Anio;
 use IE22627\Domain\Shared\ReglaNegocioError;
 
-// Caso de uso: el estudiante o Secretaría registra el método y el código de operación del pago
-// hecho con el QR institucional. El pago sigue PENDIENTE hasta la confirmación manual.
+// Caso de uso: el estudiante (portal) o Secretaría reporta el método, el código de operación y el
+// pagador real (nombre y relación; puede no ser el apoderado de la ficha) del pago hecho con el QR
+// institucional. Son datos DECLARADOS: el pago sigue PENDIENTE hasta su verificación.
 final class RegistrarPago
 {
     public function __construct(
@@ -21,6 +22,7 @@ final class RegistrarPago
         private readonly MatriculaRepository $matriculas,
         private readonly AnioAcademicoRepository $anios,
         private readonly AutorizacionPort $autorizacion,
+        private readonly string $canal = 'Secretaria',
     ) {}
 
     public function ejecutar(array $v): array
@@ -42,11 +44,15 @@ final class RegistrarPago
         $codigo = ReglasPago::codigoOperacion($v['operation_code'] ?? '');
         ReglasPago::exigirCodigoLibre($this->pagos->codigoUsado($codigo, $pago['id']));
         $importe = ReglasPago::importe($config['amount']);
+        $pagador = ReglasPago::pagadorDeclarado($v, $this->pagos->apoderadosDeMatricula($matriculaId));
         $accion = empty($pago['operation_code']) ? 'REGISTRADO' : 'MODIFICADO';
-        $this->pagos->registrarOperacion($pago['id'], $metodo, $codigo, $importe, $actor);
-        $detalle = $metodo . ' · operación ' . $codigo . ' · S/ ' . $importe;
+        $this->pagos->registrarOperacion($pago['id'], $metodo, $codigo, $importe, $actor, $pagador, $this->canal);
+        $detalle = $metodo . ' · operación ' . $codigo . ' · S/ ' . $importe . ' · pagador declarado: ' . $pagador['payer_name'] . ' (' . $pagador['payer_relationship'] . ') · reportado por ' . $this->canal;
         if ($accion === 'MODIFICADO') {
             $detalle .= ' (antes: ' . $pago['method'] . ' · ' . $pago['operation_code'] . ')';
+        }
+        if ($pago['status'] === ReglasPago::FALLIDO) {
+            $detalle .= ' · nueva operación tras el pago fallido; vuelve a PENDIENTE';
         }
         $this->pagos->registrarEvento($pago['id'], $accion, $actor, $detalle);
         return $this->pagos->detalle($pago['id']);
